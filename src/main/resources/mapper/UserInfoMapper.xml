@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chris.core.mapper.UserInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.chris.core.entity.po.UserInfo">
+        <id property="userId" column="user_id"/>
+        <result property="userCode" column="user_code"/>
+        <result property="userName" column="user_name"/>
+        <result property="userPwd" column="user_pwd"/>
+        <result property="userType" column="user_type"/>
+        <result property="userState" column="user_state"/>
+        <result property="isDelete" column="is_delete"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <resultMap id="UserInfoVO" type="com.chris.core.entity.po.UserInfo">
+        <id property="userId" column="user_id"/>
+        <result property="userCode" column="user_code"/>
+        <result property="userName" column="user_name"/>
+        <result property="userState" column="user_state"/>
+        <result property="createName" column="create_name"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        u.user_id,
+        u.user_code,
+        u.user_name,
+        u.user_type,
+        u.user_state,
+        u.is_delete,
+        u.create_by,
+        u.create_time,
+        u.update_by,
+        u.update_time
+    </sql>
+
+    <sql id="UserInfoVO">
+        u.user_id,
+        u.user_code,
+        u.user_name,
+        u.user_state,
+        u.create_by,
+        u.create_time
+    </sql>
+
+    <select id="selectDefaultPage" resultMap="UserInfoVO">
+        select <include refid="UserInfoVO"/>,
+            ifnull(u2.user_name, '系统') as create_name
+        from user_info u
+        left join user_info u2 on u.create_by = u2.user_id
+        <where>
+            ${ew.sqlSegment}  <!-- 'ew' is the standard name for the wrapper parameter -->
+        </where>
+    </select>
+
+</mapper>

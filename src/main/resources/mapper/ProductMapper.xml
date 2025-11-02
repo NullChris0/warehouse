@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chris.mapper.ProductMapper">
+
+    <resultMap id="BaseResultMap" type="com.chris.entity.po.Product">
+            <id property="productId" column="product_id" />
+            <result property="storeId" column="store_id" />
+            <result property="brandId" column="brand_id" />
+            <result property="productName" column="product_name" />
+            <result property="productNum" column="product_num" />
+            <result property="productInvent" column="product_invent" />
+            <result property="typeId" column="type_id" />
+            <result property="supplyId" column="supply_id" />
+            <result property="placeId" column="place_id" />
+            <result property="unitId" column="unit_id" />
+            <result property="introduce" column="introduce" />
+            <result property="upDownState" column="up_down_state" />
+            <result property="inPrice" column="in_price" />
+            <result property="salePrice" column="sale_price" />
+            <result property="memPrice" column="mem_price" />
+            <result property="createTime" column="create_time" />
+            <result property="updateTime" column="update_time" />
+            <result property="createBy" column="create_by" />
+            <result property="updateBy" column="update_by" />
+            <result property="imgs" column="imgs" />
+            <result property="productDate" column="product_date" />
+            <result property="suppDate" column="supp_date" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        product_id,store_id,brand_id,product_name,product_num,product_invent,
+        type_id,supply_id,place_id,unit_id,introduce,
+        up_down_state,in_price,sale_price,mem_price,create_time,
+        update_time,create_by,update_by,imgs,product_date,
+        supp_date
+    </sql>
+</mapper>

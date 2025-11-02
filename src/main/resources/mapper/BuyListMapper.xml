@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chris.mapper.BuyListMapper">
+
+    <resultMap id="BaseResultMap" type="com.chris.entity.po.BuyList">
+            <id property="buyId" column="buy_id" />
+            <result property="productId" column="product_id" />
+            <result property="storeId" column="store_id" />
+            <result property="buyNum" column="buy_num" />
+            <result property="factBuyNum" column="fact_buy_num" />
+            <result property="buyTime" column="buy_time" />
+            <result property="supplyId" column="supply_id" />
+            <result property="placeId" column="place_id" />
+            <result property="buyUser" column="buy_user" />
+            <result property="phone" column="phone" />
+            <result property="isIn" column="is_in" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        buy_id,product_id,store_id,buy_num,fact_buy_num,buy_time,
+        supply_id,place_id,buy_user,phone,is_in
+    </sql>
+</mapper>

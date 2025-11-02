@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chris.core.mapper.AuthInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.chris.core.entity.po.AuthInfo">
+            <id property="authId" column="auth_id" />
+            <result property="parentId" column="parent_id" />
+            <result property="authName" column="auth_name" />
+            <result property="authDesc" column="auth_desc" />
+            <result property="authGrade" column="auth_grade" />
+            <result property="authType" column="auth_type" />
+            <result property="authUrl" column="auth_url" />
+            <result property="authCode" column="auth_code" />
+            <result property="authOrder" column="auth_order" />
+            <result property="authState" column="auth_state" />
+            <result property="createBy" column="create_by" />
+            <result property="createTime" column="create_time" />
+            <result property="updateBy" column="update_by" />
+            <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        auth_id,parent_id,auth_name,auth_desc,auth_grade,auth_type,
+        auth_url,auth_code,auth_order,auth_state,create_by,
+        create_time,update_by,update_time
+    </sql>
+    <select id="selectAuthInfoByUserId" resultMap="BaseResultMap">
+        SELECT a.auth_id, a.parent_id, a.auth_name, a.auth_url, a.auth_type, a.auth_code, a.auth_order, a.auth_state
+        FROM user_role u1
+        LEFT JOIN role_auth u2 ON u1.role_id = u2.role_id
+        LEFT JOIN auth_info a ON u2.auth_id = a.auth_id
+        WHERE u1.user_id = #{userId}
+        ORDER BY a.auth_order, a.auth_id
+    </select>
+</mapper>

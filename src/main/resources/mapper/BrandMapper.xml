@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chris.mapper.BrandMapper">
+
+    <resultMap id="BaseResultMap" type="com.chris.entity.po.Brand">
+            <id property="brandId" column="brand_id" />
+            <result property="brandName" column="brand_name" />
+            <result property="brandLeter" column="brand_leter" />
+            <result property="brandDesc" column="brand_desc" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        brand_id,brand_name,brand_leter,brand_desc
+    </sql>
+</mapper>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chris.mapper.SupplyMapper">
+
+    <resultMap id="BaseResultMap" type="com.chris.entity.po.Supply">
+            <id property="supplyId" column="supply_id" />
+            <result property="supplyNum" column="supply_num" />
+            <result property="supplyName" column="supply_name" />
+            <result property="supplyIntroduce" column="supply_introduce" />
+            <result property="concat" column="concat" />
+            <result property="phone" column="phone" />
+            <result property="address" column="address" />
+            <result property="isDelete" column="is_delete" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        supply_id,supply_num,supply_name,supply_introduce,concat,phone,
+        address,is_delete
+    </sql>
+</mapper>

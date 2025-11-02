@@ -1,0 +1,43 @@
+server:  # 服务器配置端口和上下文路径
+  port: 8080
+  servlet:
+    context-path: /warehouse
+
+spring:
+  datasource:  # 配置MySQL和Redis数据库连接
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/warehouse?useSSL=false&serverTimezone=UTC
+    username: root
+    password: 5247
+  data:
+    redis:
+      database: 0
+      host: localhost
+  devtools:
+    restart:
+      enabled: true  # 开启热部署
+      additional-paths: src/main/java
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher
+
+
+mybatis-plus:
+  type-aliases-package: com.chris.core.entity, com.chris.entity  # 配置 MyBatis-Plus 实体类扫描包
+  configuration:
+    map-underscore-to-camel-case: true  # 自动别名
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl  # 日志实现
+  global-config:
+    db-config:
+      logic-delete-field: is_delete
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+file:
+  upload-path: classpath:static/img/upload
+  access-path: /img/upload/
+
+jwt:
+  token:
+    tokenExpiration: 30  # 过期时间，单位：分钟
+    tokenSecret: nullchris  # 私钥
