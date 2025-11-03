@@ -34,6 +34,4 @@ public interface Constants {
     String REDIS_TOKEN_KEY = REDIS_KEY_PREFIX + "TOKEN:";
     // 验证码KEY
     String REDIS_AUTH_KEY = REDIS_KEY_PREFIX + "AUTH:";
-    // MENU KEY
-    String REDIS_MENU_KEY = REDIS_KEY_PREFIX + "MENU:";
 }

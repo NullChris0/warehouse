@@ -1,7 +1,10 @@
 package com.chris.core.mapper;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.chris.core.entity.po.Role;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author qiaoy
@@ -10,6 +13,8 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 * @Entity com.chris.core.entity.po.Role
 */
 public interface RoleMapper extends BaseMapper<Role> {
+
+    IPage<Role> selectDefaultPage(IPage<Role> page, @Param("ew") Wrapper<Role> wrapper);
 
 }
 

@@ -16,8 +16,37 @@
             <result property="updateTime" column="update_time" />
     </resultMap>
 
+    <resultMap id="RoleVO" type="com.chris.core.entity.po.Role">
+        <id property="roleId" column="role_id"/>
+        <result property="roleName" column="role_name"/>
+        <result property="roleDesc" column="role_desc"/>
+        <result property="roleCode" column="role_code"/>
+        <result property="roleState" column="role_state"/>
+        <result property="createTime" column="create_time"/>
+        <result property="createName" column="create_name"/>
+    </resultMap>
+
     <sql id="Base_Column_List">
         role_id,role_name,role_desc,role_code,role_state,create_by,
         create_time,update_by,update_time
     </sql>
+
+    <sql id="RoleVO">
+        r.role_id,
+        r.role_name,
+        r.role_desc,
+        r.role_code,
+        r.role_state,
+        r.create_time
+    </sql>
+
+    <select id="selectDefaultPage" resultMap="RoleVO">
+        select <include refid="RoleVO"/>,
+        ifnull(u.user_name, '系统') as create_name
+        from role r
+        left join user_info u on r.create_by = u.user_id
+        <where>
+            ${ew.sqlSegment}  <!-- 'ew' is the standard name for the wrapper parameter -->
+        </where>
+    </select>
 </mapper>
