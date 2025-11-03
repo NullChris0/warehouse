@@ -1,5 +1,6 @@
 package com.chris.core.service;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.chris.core.entity.po.AuthInfo;
 import com.chris.core.entity.vo.LoginUser;
@@ -41,13 +42,51 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
         return buildAuthTree(authInfoMapper.selectAuthInfoByUserId(userId), 0);
     }
 
+    /**
+     * 获取系统所有权限（完整的权限树）
+     */
+    @Cacheable(value = "sysAuths", key = "'all'")
+    public List<AuthInfo> getSysTreeAuthInfo() {
+        // 查询所有未删除的权限，按排序字段排序
+        List<AuthInfo> allAuths = authInfoMapper.selectList(
+                new LambdaQueryWrapper<AuthInfo>()
+                        .eq(AuthInfo::getAuthState, "1") // 只查询未删除的权限
+                        .orderByAsc(AuthInfo::getAuthOrder)
+                        .orderByAsc(AuthInfo::getAuthId)
+        );
+        return buildAuthTree(allAuths, 0);
+    }
 
     /**
-     * 构建出一层节点，然后返回给父亲节点。
-     *
-     * @param authInfoList 所有菜单节点
-     * @param parentId     当前节点Id（父）
-     * @return 当前节点的子节点
+     * 获取系统所有权限（平铺列表，不分树形）
+     */
+    @Cacheable(value = "sysAuths", key = "'list'")
+    public List<AuthInfo> getAllAuthList() {
+        return authInfoMapper.selectList(
+                new LambdaQueryWrapper<AuthInfo>()
+                        .eq(AuthInfo::getAuthState, "1")
+                        .orderByAsc(AuthInfo::getAuthOrder)
+                        .orderByAsc(AuthInfo::getAuthId)
+        );
+    }
+
+    /**
+     * 根据权限类型获取权限树
+     */
+    @Cacheable(value = "sysAuths", key = "#authType")
+    public List<AuthInfo> getAuthTreeByType(String authType) {
+        List<AuthInfo> auths = authInfoMapper.selectList(
+                new LambdaQueryWrapper<AuthInfo>()
+                        .eq(AuthInfo::getAuthState, "1")
+                        .eq(AuthInfo::getAuthType, authType) // 按权限类型筛选
+                        .orderByAsc(AuthInfo::getAuthOrder)
+                        .orderByAsc(AuthInfo::getAuthId)
+        );
+        return buildAuthTree(auths, 0);
+    }
+
+    /**
+     * 构建权限树
      */
     private List<AuthInfo> buildAuthTree(List<AuthInfo> authInfoList, Integer parentId) {
         List<AuthInfo> firstLevel = new ArrayList<>();
@@ -61,5 +100,4 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
         }
         return firstLevel;
     }
-
 }
