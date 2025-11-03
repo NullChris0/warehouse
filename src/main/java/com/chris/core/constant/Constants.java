@@ -7,6 +7,7 @@ public interface Constants {
     // 自定义业务异常模块名
     String M_AUTH = "auth-module";
     String M_USER = "user-module";
+    String M_ROLE = "role-module";
 
     // MetaObjectHandler
     String CREATE_TIME = "createTime";

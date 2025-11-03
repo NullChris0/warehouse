@@ -13,12 +13,14 @@ import com.chris.core.exception.ServiceException;
 import com.chris.core.service.SysAuthService;
 import com.chris.core.service.SysUserService;
 import com.chris.core.service.TokenService;
+import com.chris.core.service.UserRoleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,6 +39,7 @@ public class SysUserController {
 
     private final SysAuthService authService;
     private final SysUserService sysUserService;
+    private final UserRoleService userRoleService;
 
     @Operation(summary = "用户权限数据，返回的是菜单树")
     @GetMapping("auth-list")
@@ -130,7 +133,8 @@ public class SysUserController {
 
     @Operation(summary = "分配角色")
     @PutMapping("assignRole")
-    public void assignRole(@RequestBody UserRoleAssignDTO roleData) {
-
+    public Result<Boolean> assignRole(@RequestBody @Valid UserRoleAssignDTO roleData) {
+        boolean res = userRoleService.assignRolesToUser(roleData);
+        return Result.ok(res);
     }
 }
