@@ -1,10 +1,13 @@
 package com.chris.core.util;
 
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.aop.framework.AopContext;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.core.ResolvableType;
@@ -21,6 +24,7 @@ import java.util.Map;
  * </p>
  */
 @Component
+@Slf4j
 public final class SpringUtil implements BeanFactoryPostProcessor, ApplicationContextAware {
 
     /**
@@ -44,6 +48,33 @@ public final class SpringUtil implements BeanFactoryPostProcessor, ApplicationCo
     @Override
     public void setApplicationContext(ApplicationContext applicationContext) throws BeansException {
         SpringUtil.applicationContext = applicationContext;
+    }
+
+    public static void clearCacheByName(String cacheName) {
+        try {
+            // 获取Spring的CacheManager
+            CacheManager cacheManager = getBean(CacheManager.class);
+            Cache cache = cacheManager.getCache(cacheName);
+            if (cache != null) {
+                cache.clear();
+                log.info("清除缓存: {}", cacheName);
+            }
+        } catch (Exception e) {
+            log.warn("清除缓存失败: {}", cacheName, e);
+        }
+    }
+
+    public static void clearCacheByKey(String cacheName, Object key) {
+        try {
+            CacheManager cacheManager = getBean(CacheManager.class);
+            Cache cache = cacheManager.getCache(cacheName);
+            if (cache != null) {
+                cache.evict(key);
+                log.info("清除缓存: {} - key: {}", cacheName, key);
+            }
+        } catch (Exception e) {
+            log.warn("清除缓存失败: {} - key: {}", cacheName, key, e);
+        }
     }
 
     // ==================== Bean 获取相关 ====================
@@ -149,7 +180,7 @@ public final class SpringUtil implements BeanFactoryPostProcessor, ApplicationCo
      * 获取 AOP 代理对象
      */
     @SuppressWarnings("unchecked")
-    public static <T> T getAopProxy(T invoker) {
+    public static <T> T getAopProxy() {
         return (T) AopContext.currentProxy();
     }
 
@@ -219,26 +250,5 @@ public final class SpringUtil implements BeanFactoryPostProcessor, ApplicationCo
      */
     public static String getApplicationName() {
         return getProperty("spring.application.name");
-    }
-
-    /**
-     * 判断是否为开发环境
-     */
-    public static boolean isDev() {
-        return hasActiveProfile("dev");
-    }
-
-    /**
-     * 判断是否为生产环境
-     */
-    public static boolean isProd() {
-        return hasActiveProfile("prod");
-    }
-
-    /**
-     * 判断是否为测试环境
-     */
-    public static boolean isTest() {
-        return hasActiveProfile("test");
     }
 }

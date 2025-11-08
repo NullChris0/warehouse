@@ -1,6 +1,7 @@
 package com.chris.core.entity.po;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
@@ -37,5 +38,6 @@ public class Role {
 
     private Date updateTime;
 
+    @TableField(exist = false)
     private String createName;
 }
