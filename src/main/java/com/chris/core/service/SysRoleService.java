@@ -22,4 +22,15 @@ public class SysRoleService extends ServiceImpl<RoleMapper, Role> {
                 .map(RoleAuth::getAuthId)
                 .toList();
     }
+
+    /**
+     * 封装角色记录存在后的，合法性校验
+     */
+    public Role getValidRole(Integer roleId) {
+        return this.lambdaQuery()
+                .eq(Role::getRoleId, roleId)
+                .eq(Role::getRoleState, "1")
+                .one();
+    }
+
 }
