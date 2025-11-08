@@ -43,5 +43,8 @@ public interface Constants {
 
     // ==================== Spring Cache 相关 ====================
 
+    // 系统展示的完整权限树信息
     String CACHE_SYS_AUTHS = "sysAuths";
+    // 登录用户拥有的权限树
+    String CACHE_USER_MENUS = "userMenus";
 }

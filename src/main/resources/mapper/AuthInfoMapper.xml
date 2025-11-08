@@ -22,12 +22,10 @@
     </resultMap>
 
     <sql id="Base_Column_List">
-        auth_id,parent_id,auth_name,auth_desc,auth_grade,auth_type,
-        auth_url,auth_code,auth_order,auth_state,create_by,
-        create_time,update_by,update_time
+        a.auth_id, a.parent_id, a.auth_name, a.auth_url, a.auth_type, a.auth_code, a.auth_order, a.auth_state, a.auth_grade
     </sql>
     <select id="selectAuthInfoByUserId" resultMap="BaseResultMap">
-        SELECT a.auth_id, a.parent_id, a.auth_name, a.auth_url, a.auth_type, a.auth_code, a.auth_order, a.auth_state
+        SELECT <include refid="Base_Column_List"/>
         FROM user_role u1
         LEFT JOIN role_auth u2 ON u1.role_id = u2.role_id
         LEFT JOIN auth_info a ON u2.auth_id = a.auth_id

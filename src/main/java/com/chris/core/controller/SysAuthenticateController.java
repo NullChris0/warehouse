@@ -15,6 +15,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,22 +25,14 @@ import java.util.concurrent.TimeUnit;
 
 @Tag(name = "认证接口", description = "登录、注册、验证码等接口")
 @RestController
-public class SysAuthController {
+@RequiredArgsConstructor
+public class SysAuthenticateController {
 
     @Resource(name = "captchaProducer")
     private Producer producer;  // 已注册的谷歌验证码生产者
 
-    @Autowired
-    SysAuthService authService;
-
-    @Autowired
-    RedisCache redisCache;
-
-    @Autowired
-    TokenService tokenService;
-
-    @Autowired
-    private SysLoginService sysLoginService;
+    private final RedisCache redisCache;
+    private final SysLoginService sysLoginService;
 
     /**
      * 图形验证码接口，设置了一分钟超时（从Redis中删除），Redis服务不可用时，抛出异常

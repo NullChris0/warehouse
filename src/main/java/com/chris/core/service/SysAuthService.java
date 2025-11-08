@@ -1,29 +1,22 @@
 package com.chris.core.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.chris.core.constant.Constants;
+import com.chris.core.entity.Result;
+import com.chris.core.entity.dto.AuthInfoDTO;
 import com.chris.core.entity.po.AuthInfo;
-import com.chris.core.entity.vo.LoginUser;
-import com.chris.core.entity.qo.LoginUserQuery;
-import com.chris.core.enums.ResultCode;
-import com.chris.core.exception.ServiceException;
 import com.chris.core.mapper.AuthInfoMapper;
-import com.chris.core.security.AuthenticationContextHolder;
-import com.chris.core.util.RedisCache;
+import com.chris.core.util.SpringUtil;
 import jakarta.annotation.Resource;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.chris.core.constant.Constants.*;
 
 /**
  * 权限信息服务实现
@@ -37,7 +30,7 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
     /**
      * 为前端返回权限信息树，用于为当前登录用户渲染菜单
      */
-    @Cacheable(value = "userMenus", key = "#userId")
+    @Cacheable(value = Constants.CACHE_USER_MENUS, key = "#userId")
     public List<AuthInfo> getTreeAuthInfoByUserId(Integer userId) {
         return buildAuthTree(authInfoMapper.selectAuthInfoByUserId(userId), 0);
     }
@@ -45,12 +38,11 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
     /**
      * 获取系统所有权限（完整的权限树）
      */
-    @Cacheable(value = "sysAuths", key = "'all'")
+    @Cacheable(value = Constants.CACHE_SYS_AUTHS, key = "'all'")
     public List<AuthInfo> getSysTreeAuthInfo() {
-        // 查询所有未删除的权限，按排序字段排序
+        // 查询所有权限（包含已禁用的），按排序字段排序
         List<AuthInfo> allAuths = authInfoMapper.selectList(
                 new LambdaQueryWrapper<AuthInfo>()
-                        .eq(AuthInfo::getAuthState, "1") // 只查询未删除的权限
                         .orderByAsc(AuthInfo::getAuthOrder)
                         .orderByAsc(AuthInfo::getAuthId)
         );
@@ -60,11 +52,10 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
     /**
      * 获取系统所有权限（平铺列表，不分树形）
      */
-    @Cacheable(value = "sysAuths", key = "'list'")
+    @Cacheable(value = Constants.CACHE_SYS_AUTHS, key = "'list'")
     public List<AuthInfo> getAllAuthList() {
         return authInfoMapper.selectList(
                 new LambdaQueryWrapper<AuthInfo>()
-                        .eq(AuthInfo::getAuthState, "1")
                         .orderByAsc(AuthInfo::getAuthOrder)
                         .orderByAsc(AuthInfo::getAuthId)
         );
@@ -73,11 +64,10 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
     /**
      * 根据权限类型获取权限树
      */
-    @Cacheable(value = "sysAuths", key = "#authType")
+    @Cacheable(value = Constants.CACHE_SYS_AUTHS, key = "#authType")
     public List<AuthInfo> getAuthTreeByType(String authType) {
         List<AuthInfo> auths = authInfoMapper.selectList(
                 new LambdaQueryWrapper<AuthInfo>()
-                        .eq(AuthInfo::getAuthState, "1")
                         .eq(AuthInfo::getAuthType, authType) // 按权限类型筛选
                         .orderByAsc(AuthInfo::getAuthOrder)
                         .orderByAsc(AuthInfo::getAuthId)
@@ -85,6 +75,24 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
         return buildAuthTree(auths, 0);
     }
 
+    public Result<String> checkNameDuplicate(String authName, String successValue) {
+        boolean exists = this.exists(new LambdaQueryWrapper<AuthInfo>()
+                .eq(AuthInfo::getAuthName, authName));
+        return exists ? Result.ok() : Result.ok(successValue);
+    }
+
+    public Result<String> checkUrlDuplicate(String authUrl, String successValue) {
+        boolean exists = this.exists(new LambdaQueryWrapper<AuthInfo>()
+                .eq(AuthInfo::getAuthUrl, authUrl));
+        return exists ? Result.ok() : Result.ok(successValue);
+    }
+
+    public Result<String> checkCodeDuplicate(String authCode, String successValue) {
+        boolean exists = this.exists(new LambdaQueryWrapper<AuthInfo>()
+                .eq(AuthInfo::getAuthCode, authCode));
+        return exists ? Result.ok() : Result.ok(successValue);
+    }
+    
     /**
      * 构建权限树
      */
@@ -99,5 +107,120 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
             authInfo.setChildAuth(buildAuthTree(authInfoList, authInfo.getAuthId()));
         }
         return firstLevel;
+    }
+
+    public Result<String> addAuth(AuthInfoDTO dto) {
+        Result<String> bar = checkNameDuplicate(dto.getAuthName(), "bar");
+        Result<String> foo = checkUrlDuplicate(dto.getAuthUrl(), "foo");
+        Result<String> baz = checkCodeDuplicate(dto.getAuthCode(), "baz");
+        if ((bar.getData() + foo.getData() + baz.getData()).length() != 9) {
+            return Result.fail(500, "权限字段重复");
+        }
+        boolean success = this.save(dto.toPo());
+        if (success) {
+            // 新增权限后清除缓存
+            clearSystemAuthCache();
+            return Result.ok();
+        }
+        return Result.fail(500, "权限添加失败");
+    }
+
+    public Result<String> updateAuth(AuthInfo authInfo) {
+        boolean success = this.updateById(authInfo);
+        if (success) {
+            // 修改权限后清除所有相关缓存
+            clearAuthCache();
+            return Result.ok();
+        }
+        return Result.fail(500, "权限修改失败");
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Result<String> deleteAuth(Integer authId) {
+        // 检查是否有子权限
+        /* boolean hasChildren = this.lambdaQuery()
+                .eq(AuthInfo::getParentId, authId)
+                .exists();
+        if (hasChildren) {
+            return Result.fail(500, "请先删除子权限");
+        } */
+
+        boolean success = this.removeById(authId);
+        if (success) {
+            // 删除权限后清除所有相关缓存
+            clearAuthCache();
+            return Result.ok();
+        }
+        return Result.fail(500, "权限删除失败");
+    }
+
+    /**
+     * 批量删除权限
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Result<String> deleteAuthBatch(List<Integer> authIds) {
+        // 检查是否有子权限
+        boolean hasChildren = this.lambdaQuery()
+                .in(AuthInfo::getParentId, authIds)
+                .exists();
+        if (hasChildren) {
+            return Result.fail(500, "选中的权限包含父权限，请先删除子权限");
+        }
+
+        boolean success = this.removeByIds(authIds);
+        if (success) {
+            // 批量删除后清除缓存
+            clearAuthCache();
+            return Result.ok();
+        }
+        return Result.fail(500, "批量删除失败");
+    }
+
+    /**
+     * 启用/禁用权限
+     */
+    public Result<String> updateAuthState(Integer authId, String authState) {
+        boolean success = this.update(
+                new LambdaUpdateWrapper<AuthInfo>()
+                        .eq(AuthInfo::getAuthId, authId)
+                        .set(AuthInfo::getAuthState, authState)
+        );
+
+        if (success) {
+            // 状态变更后清除缓存
+            clearAuthCache();
+            return Result.ok();
+        }
+        return Result.fail(500, "权限状态更新失败");
+    }
+
+    /**
+     * 清除所有权限相关缓存
+     * 在权限数据发生变更时调用
+     */
+    public void clearAuthCache() {
+        clearAllUserMenuCache();
+        clearSystemAuthCache();
+    }
+
+    /**
+     * 清除指定用户的菜单缓存
+     */
+    public void clearUserMenuCache(Integer userId) {
+        SpringUtil.clearCacheByKey(Constants.CACHE_USER_MENUS, userId);
+    }
+
+    /**
+     * 清除所有用户的菜单缓存
+     */
+    public void clearAllUserMenuCache() {
+        SpringUtil.clearCacheByName(Constants.CACHE_USER_MENUS);
+    }
+
+    /**
+     * 清除系统权限缓存
+     */
+    public void clearSystemAuthCache() {
+        SpringUtil.clearCacheByName(Constants.CACHE_SYS_AUTHS);
     }
 }

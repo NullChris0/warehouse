@@ -4,7 +4,6 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
-import java.util.Date;
 import java.util.List;
 
 import com.chris.core.entity.BaseEntity;
@@ -35,7 +34,7 @@ public class AuthInfo extends BaseEntity {
 
     private String authUrl;
 
-    private String authCode;
+    private String authCode;  // 权限字符串，执行方法前鉴权
 
     private Integer authOrder;
 

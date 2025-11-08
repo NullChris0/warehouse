@@ -25,7 +25,7 @@ public class SysRoleController {
 
     private final SysRoleService sysRoleService;
 
-    @Operation(summary = "角色列表")
+    @Operation(summary = "分配用户角色的全部角色信息")
     @GetMapping("role-list")
     public Result<List<Role>> getRoleList() {
         return Result.ok(sysRoleService.list());

@@ -20,6 +20,7 @@ public class AuthInfoVO {
     private String authCode;
     private Integer authOrder;
     private String authState;
+    private Integer authGrade;
 
     // 树形结构字段
     private List<AuthInfoVO> childAuth;
@@ -39,6 +40,7 @@ public class AuthInfoVO {
         vo.setAuthCode(authInfo.getAuthCode());
         vo.setAuthOrder(authInfo.getAuthOrder());
         vo.setAuthState(authInfo.getAuthState());
+        vo.setAuthGrade(authInfo.getAuthGrade());
 
         // 递归转换子菜单
         if (authInfo.getChildAuth() != null && !authInfo.getChildAuth().isEmpty()) {
