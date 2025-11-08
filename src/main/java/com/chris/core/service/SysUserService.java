@@ -148,7 +148,7 @@ public class SysUserService extends ServiceImpl<UserInfoMapper, UserInfo> implem
         return this.lambdaQuery()
                 .eq(UserInfo::getUserId, userId)
                 .eq(UserInfo::getIsDelete, "0")
-                .eq(UserInfo::getUserState, Constants.USER_STATE_NOT_PASS)
+                .eq(UserInfo::getUserState, USER_STATE_PASS)
                 .one();
     }
 
