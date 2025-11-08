@@ -18,6 +18,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.EnableAspectJAutoProxy;
 import org.springframework.core.env.Environment;
 
 import java.net.InetAddress;
@@ -41,6 +42,8 @@ import java.net.UnknownHostException;
 @SpringBootApplication
 @MapperScan({"com.chris.mapper", "com.chris.core.mapper"})
 @EnableCaching
+// 表示通过aop框架暴露该代理对象,AopContext能够访问（工具类用到了）
+@EnableAspectJAutoProxy(exposeProxy = true)
 @Slf4j
 public class WarehouseBootApiApplication {
 

@@ -7,8 +7,6 @@ import com.chris.core.entity.vo.LoginUser;
 import com.chris.core.enums.ResultCode;
 import com.chris.core.exception.ServiceException;
 import com.chris.core.util.RedisCache;
-import com.chris.core.util.ServletUtil;
-import com.chris.core.entity.qo.LoginUserQuery;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
@@ -127,7 +125,7 @@ public class TokenService {
         try {
             return (LoginUser) Objects.requireNonNull(getAuthentication()).getPrincipal();
         } catch (RuntimeException e) {
-            throw new ServiceException(M_AUTH, null, ResultCode.UNAUTHORIZED, e);
+            throw new ServiceException(M_AUTH, ResultCode.UNAUTHORIZED, e);
         }
     }
 

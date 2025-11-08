@@ -2,6 +2,7 @@ package com.chris.core.util;
 
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.aop.framework.Advised;
 import org.springframework.aop.framework.AopContext;
 import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanFactoryPostProcessor;
@@ -10,7 +11,6 @@ import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
-import org.springframework.core.ResolvableType;
 import org.springframework.stereotype.Component;
 
 import java.util.Arrays;
@@ -108,21 +108,6 @@ public final class SpringUtil implements BeanFactoryPostProcessor, ApplicationCo
         return beanFactory.getBeansOfType(type);
     }
 
-    /**
-     * 获取指定类型的所有 Bean 名称
-     */
-    public static String[] getBeanNamesForType(Class<?> type) {
-        return beanFactory.getBeanNamesForType(type);
-    }
-
-    /**
-     * 根据泛型类型获取 Bean
-     */
-    @SuppressWarnings("unchecked")
-    public static <T> T getBean(ResolvableType resolvableType) throws BeansException {
-        return (T) beanFactory.getBeanProvider(resolvableType).getIfAvailable();
-    }
-
     // ==================== Bean 判断相关 ====================
 
     /**
@@ -180,8 +165,12 @@ public final class SpringUtil implements BeanFactoryPostProcessor, ApplicationCo
      * 获取 AOP 代理对象
      */
     @SuppressWarnings("unchecked")
-    public static <T> T getAopProxy() {
-        return (T) AopContext.currentProxy();
+    public static <T> T getAopProxy(T invoker) {
+        Object proxy = AopContext.currentProxy();
+        if (((Advised) proxy).getTargetSource().getTargetClass() == invoker.getClass()) {
+            return (T) proxy;
+        }
+        return invoker;
     }
 
     // ==================== 环境配置相关 ====================
@@ -220,27 +209,6 @@ public final class SpringUtil implements BeanFactoryPostProcessor, ApplicationCo
      */
     public static String getProperty(String key, String defaultValue) {
         return applicationContext.getEnvironment().getProperty(key, defaultValue);
-    }
-
-    /**
-     * 获取配置属性值，指定类型
-     */
-    public static <T> T getProperty(String key, Class<T> targetType) {
-        return applicationContext.getEnvironment().getProperty(key, targetType);
-    }
-
-    /**
-     * 获取配置属性值，指定类型和默认值
-     */
-    public static <T> T getProperty(String key, Class<T> targetType, T defaultValue) {
-        return applicationContext.getEnvironment().getProperty(key, targetType, defaultValue);
-    }
-
-    /**
-     * 判断是否包含指定的配置属性
-     */
-    public static boolean containsProperty(String key) {
-        return applicationContext.getEnvironment().containsProperty(key);
     }
 
     // ==================== 容器相关 ====================

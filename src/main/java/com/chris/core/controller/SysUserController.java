@@ -10,10 +10,7 @@ import com.chris.core.entity.qo.UserInfoQuery;
 import com.chris.core.entity.vo.AuthInfoVO;
 import com.chris.core.enums.ResultCode;
 import com.chris.core.exception.ServiceException;
-import com.chris.core.service.SysAuthService;
-import com.chris.core.service.SysUserService;
-import com.chris.core.service.TokenService;
-import com.chris.core.service.UserRoleService;
+import com.chris.core.service.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.RequestDispatcher;
@@ -37,7 +34,7 @@ import static com.chris.core.constant.Constants.M_USER;
 @RequiredArgsConstructor
 public class SysUserController {
 
-    private final SysAuthService authService;
+    private final SysAuthService sysAuthService;
     private final SysUserService sysUserService;
     private final UserRoleService userRoleService;
 
@@ -46,7 +43,7 @@ public class SysUserController {
     public Result<List<AuthInfoVO>> getAuthList() {
         Integer userId = TokenService.getLoginUser().getUserId();
         return Optional.ofNullable(userId)
-                .map(authService::getTreeAuthInfoByUserId)
+                .map(sysAuthService::getTreeAuthInfoByUserId)
                 .map(authInfos -> authInfos.stream()
                         .map(AuthInfoVO::fromPO)
                         .toList())
@@ -77,7 +74,7 @@ public class SysUserController {
             request.setAttribute("IS_EXPORT", true);
             dispatcher.forward(request, response);  // 请求转发，复用
         } catch (ServletException | IOException e) {
-            throw new ServiceException(M_USER, null, ResultCode.SYS_ERROR, e);
+            throw new ServiceException(M_USER, ResultCode.SYS_ERROR, e);
         }
         // 不会导致响应体嵌套数据，如{data:{data{}}, msg:"", code:200}
     }
@@ -106,7 +103,7 @@ public class SysUserController {
         try {
             dispatcher.forward(request, response);  // 请求转发，复用
         } catch (ServletException | IOException e) {
-            throw new ServiceException(M_USER, null, ResultCode.SYS_ERROR, e);
+            throw new ServiceException(M_USER, ResultCode.SYS_ERROR, e);
         }
     }
 
@@ -136,5 +133,14 @@ public class SysUserController {
     public Result<Boolean> assignRole(@RequestBody @Valid UserRoleAssignDTO roleData) {
         boolean res = userRoleService.assignRolesToUser(roleData);
         return Result.ok(res);
+    }
+
+    /**
+     * 其实是在系统权限树的基础上筛选用户权限树，回显id列表
+     */
+    @Operation(summary = "用户权限（用户权限树回显）")
+    @GetMapping("user-auth")
+    public Result<List<Integer>> getUserAuth(Integer userId) {
+        return Result.ok(sysAuthService.getAuthIdsFromUserTree(userId));
     }
 }

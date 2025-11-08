@@ -10,6 +10,7 @@ import com.chris.core.entity.PageDomain;
 import com.chris.core.entity.po.Role;
 import com.chris.core.entity.qo.UserInfoQuery;
 import com.chris.core.mapper.UserRoleMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationProvider;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -20,7 +21,6 @@ import com.chris.core.exception.ServiceException;
 import com.chris.core.mapper.UserInfoMapper;
 import com.chris.core.security.AuthenticationContextHolder;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -39,14 +39,12 @@ import static com.chris.core.constant.Constants.*;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class SysUserService extends ServiceImpl<UserInfoMapper, UserInfo> implements UserDetailsService, IService<UserInfo> {
 
-    @Autowired
-    private UserInfoMapper userInfoMapper;
-    @Autowired
-    private UserRoleMapper userRoleMapper;
-    @Autowired
-    PasswordEncoder passwordEncoder;
+    private final UserInfoMapper userInfoMapper;
+    private final UserRoleMapper userRoleMapper;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     public UserDetails loadUserByUsername(String userCode) throws UsernameNotFoundException {
@@ -55,13 +53,13 @@ public class SysUserService extends ServiceImpl<UserInfoMapper, UserInfo> implem
         UserInfo userInfo = userInfoMapper.selectOne(wrapper);
         if (null == userInfo) {
             log.info("登录用户：{} 不存在.", userCode);
-            throw new ServiceException(M_AUTH, null, ResultCode.LOGIN_FAILED, null);
+            throw new ServiceException(M_AUTH, ResultCode.LOGIN_FAILED, null);
         } else if (userInfo.getIsDelete().equals("1")) {
             log.info("登录用户：{} 已被删除.", userCode);
-            throw new ServiceException(M_AUTH, null, ResultCode.IS_DELETED, null);
+            throw new ServiceException(M_AUTH, ResultCode.IS_DELETED, null);
         } else if (userInfo.getUserState().equals(USER_STATE_NOT_PASS)) {
             log.info("登录用户：{} 未审核.", userCode);
-            throw new ServiceException(M_AUTH, null, ResultCode.UNAVAILABLE, null);
+            throw new ServiceException(M_AUTH, ResultCode.UNAVAILABLE, null);
         }
         userInfo.setRoles(selectSingleUserRoles(userInfo.getUserId()));
         validatePassword(userInfo);
@@ -79,7 +77,7 @@ public class SysUserService extends ServiceImpl<UserInfoMapper, UserInfo> implem
         String password = rawAuthentication.getCredentials().toString();
         PasswordEncoder encoder = new BCryptPasswordEncoder();
         if (!encoder.matches(password, user.getUserPwd())) {
-            throw new ServiceException(M_AUTH, null, ResultCode.LOGIN_FAILED, null);
+            throw new ServiceException(M_AUTH, ResultCode.LOGIN_FAILED, null);
         }
     }
 

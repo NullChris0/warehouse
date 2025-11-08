@@ -35,6 +35,33 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
         return buildAuthTree(authInfoMapper.selectAuthInfoByUserId(userId), 0);
     }
 
+    public List<Integer> getAuthIdsFromUserTree(Integer userId) {
+        // 按理来说会直接命中缓存
+        List<AuthInfo> raw = SpringUtil.getAopProxy(this).getTreeAuthInfoByUserId(userId);
+        List<Integer> authIds = new ArrayList<>();
+        extractAuthIds(raw, authIds);
+        return authIds;
+    }
+
+    /**
+     * 递归提取权限树中的所有权限ID
+     */
+    private void extractAuthIds(List<AuthInfo> authInfoList, List<Integer> authIds) {
+        if (authInfoList == null || authInfoList.isEmpty()) {
+            return;
+        }
+
+        for (AuthInfo authInfo : authInfoList) {
+            // 添加当前权限ID
+            authIds.add(authInfo.getAuthId());
+
+            // 递归处理子权限
+            if (authInfo.getChildAuth() != null && !authInfo.getChildAuth().isEmpty()) {
+                extractAuthIds(authInfo.getChildAuth(), authIds);
+            }
+        }
+    }
+
     /**
      * 获取系统所有权限（完整的权限树）
      */
@@ -92,7 +119,7 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
                 .eq(AuthInfo::getAuthCode, authCode));
         return exists ? Result.ok() : Result.ok(successValue);
     }
-    
+
     /**
      * 构建权限树
      */

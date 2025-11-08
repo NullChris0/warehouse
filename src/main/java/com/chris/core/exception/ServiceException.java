@@ -22,18 +22,18 @@ public class ServiceException extends RuntimeException {
     /**
      * 错误码对应的参数
      */
-    private final Object[] args;
+    private final transient Object[] args;
 
 
-    public ServiceException(String module, Object[] args, Integer code, String defaultMessage, Throwable cause) {
+    public ServiceException(String module, Integer code, String defaultMessage, Throwable cause, Object... args) {
         super(defaultMessage, cause); // 将 message 传递给父类，这样 getMessage() 就能获取到它
         this.module = module;
         this.code = code;
         this.args = args;
     }
 
-    public ServiceException(String module, Object[] args, ResultCode enumCode, Throwable cause) {
-        this(module, args,  enumCode.getCode(), enumCode.getMessage(), cause);
+    public ServiceException(String module, ResultCode enumCode, Throwable cause, Object... args) {
+        this(module, enumCode.getCode(), enumCode.getMessage(), cause, args);
     }
 
 }

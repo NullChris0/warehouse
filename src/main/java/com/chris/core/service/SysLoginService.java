@@ -6,7 +6,7 @@ import com.chris.core.enums.ResultCode;
 import com.chris.core.exception.ServiceException;
 import com.chris.core.security.AuthenticationContextHolder;
 import com.chris.core.util.RedisCache;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -18,16 +18,12 @@ import static com.chris.core.constant.Constants.M_AUTH;
 import static com.chris.core.constant.Constants.REDIS_AUTH_KEY;
 
 @Service
+@RequiredArgsConstructor
 public class SysLoginService {
 
-    @Autowired
-    private RedisCache redisCache;
-
-    @Autowired
-    AuthenticationManager authenticationManager;
-
-    @Autowired
-    TokenService tokenService;
+    private final TokenService tokenService;
+    private final RedisCache redisCache;
+    private final AuthenticationManager authenticationManager;
 
     /**
      * 系统登录实现。认证与授权。
@@ -44,12 +40,12 @@ public class SysLoginService {
             AuthenticationContextHolder.setContext(rawAuthentication);
             authentication = authenticationManager.authenticate(rawAuthentication);
         } catch (BadCredentialsException e) {
-            throw new ServiceException(M_AUTH, null, ResultCode.LOGIN_FAILED, e);
+            throw new ServiceException(M_AUTH, ResultCode.LOGIN_FAILED, e);
         } catch (AuthenticationException e) {
             // loadUserByUsername 会抛出具体业务异常，但到这里会被封装一层，在这里继承它们的信息
             // TODO: 不是很优雅的强行拆包
             if (e.getCause() instanceof ServiceException ex) {
-                throw new ServiceException(M_AUTH, null, ex.getCode(), ex.getMessage(), ex.getCause());
+                throw new ServiceException(M_AUTH, ex.getCode(), ex.getMessage(), ex.getCause());
             } else {
                 throw new RuntimeException(e.getCause());
             }
@@ -66,7 +62,7 @@ public class SysLoginService {
     private void validateCaptcha(LoginUserQuery query) {
         String captchaKey = REDIS_AUTH_KEY + query.getVerificationCode();
         if (redisCache.getCacheObject(captchaKey) == null) {
-            throw new ServiceException(M_AUTH, null, ResultCode.CAPTCHA_FAILED, null);
+            throw new ServiceException(M_AUTH, ResultCode.CAPTCHA_FAILED, null);
         }
         redisCache.getCacheObject(captchaKey);
     }
