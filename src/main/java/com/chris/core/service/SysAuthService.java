@@ -7,7 +7,9 @@ import com.chris.core.constant.Constants;
 import com.chris.core.entity.Result;
 import com.chris.core.entity.dto.AuthInfoDTO;
 import com.chris.core.entity.po.AuthInfo;
+import com.chris.core.entity.po.RoleAuth;
 import com.chris.core.mapper.AuthInfoMapper;
+import com.chris.core.mapper.RoleAuthMapper;
 import com.chris.core.util.SpringUtil;
 import jakarta.annotation.Resource;
 import org.springframework.cache.annotation.Cacheable;
@@ -26,6 +28,9 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
 
     @Resource
     private AuthInfoMapper authInfoMapper;
+    
+    @Resource
+    private RoleAuthMapper roleAuthMapper;
 
     /**
      * 为前端返回权限信息树，用于为当前登录用户渲染菜单
@@ -172,8 +177,13 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
             return Result.fail(500, "请先删除子权限");
         } */
 
+        // 删除权限记录
         boolean success = this.removeById(authId);
         if (success) {
+            // 删除角色-权限映射关系
+            roleAuthMapper.delete(new LambdaQueryWrapper<RoleAuth>()
+                    .eq(RoleAuth::getAuthId, authId));
+            
             // 删除权限后清除所有相关缓存
             clearAuthCache();
             return Result.ok();
@@ -194,8 +204,13 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
             return Result.fail(500, "选中的权限包含父权限，请先删除子权限");
         }
 
+        // 删除权限记录
         boolean success = this.removeByIds(authIds);
         if (success) {
+            // 删除角色-权限映射关系
+            roleAuthMapper.delete(new LambdaQueryWrapper<RoleAuth>()
+                    .in(RoleAuth::getAuthId, authIds));
+            
             // 批量删除后清除缓存
             clearAuthCache();
             return Result.ok();
