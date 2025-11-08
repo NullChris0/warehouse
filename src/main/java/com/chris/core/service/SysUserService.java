@@ -141,6 +141,17 @@ public class SysUserService extends ServiceImpl<UserInfoMapper, UserInfo> implem
                 .exists();
     }
 
+    /**
+     * 封装用户记录存在后的，合法性校验
+     */
+    public UserInfo getValidUserInfo(Integer userId) {
+        return this.lambdaQuery()
+                .eq(UserInfo::getUserId, userId)
+                .eq(UserInfo::getIsDelete, "0")
+                .eq(UserInfo::getUserState, Constants.USER_STATE_NOT_PASS)
+                .one();
+    }
+
     private UserInfo createUserFromQO(UserInfoQuery userInfoQO) {
         String encryptedPwd = passwordEncoder.encode(userInfoQO.getUserPwd());
         return new UserInfo()
@@ -157,8 +168,8 @@ public class SysUserService extends ServiceImpl<UserInfoMapper, UserInfo> implem
             return false;
         }
         // 检查用户是否存在且可用
-        UserInfo user = this.getById(userId);
-        if (user == null || "1".equals(user.getIsDelete()) || USER_STATE_NOT_PASS.equals(user.getUserState())) {
+        UserInfo user = this.getValidUserInfo(userId);
+        if (user == null) {
             return false;
         }
         // 重置密码

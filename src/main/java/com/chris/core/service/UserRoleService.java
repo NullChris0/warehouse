@@ -28,11 +28,8 @@ public class UserRoleService extends ServiceImpl<UserRoleMapper, UserRole> {
 
     @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRES_NEW)
     public boolean assignRolesToUser(UserRoleAssignDTO assignDTO) {
-        UserInfo user = sysUserService.getById(assignDTO.getUserId());
-        if (user == null || "1".equals(user.getIsDelete())) {
-            throw new ServiceException(Constants.M_ROLE, ResultCode.SERVICE_ERROR, null);
-        }
-        if (Constants.USER_STATE_NOT_PASS.equals(user.getUserState())) {
+        UserInfo user = sysUserService.getValidUserInfo(assignDTO.getUserId());
+        if (user == null) {
             throw new ServiceException(Constants.M_ROLE, ResultCode.SERVICE_ERROR, null);
         }
         // 直接使用 DTO 中，前端提供的可选择列表（在 DTO 中由计算属性得到状态为1的角色映射）
