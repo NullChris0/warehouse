@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 import lombok.experimental.Accessors;
 
@@ -21,10 +22,12 @@ public class Role {
     @TableId(type = IdType.AUTO)
     private Integer roleId;
 
+    @NotEmpty
     private String roleName;
 
     private String roleDesc;
 
+    @NotEmpty
     private String roleCode;
 
     private String roleState;

@@ -3,7 +3,6 @@ package com.chris.core.controller;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.chris.core.entity.PageDomain;
@@ -33,7 +32,7 @@ public class SysRoleController {
     @Operation(summary = "分配用户角色的全部角色信息")
     @GetMapping("role-list")
     public Result<List<Role>> getRoleList() {
-        return Result.ok(sysRoleService.list());
+        return Result.ok(sysRoleService.lambdaQuery().eq(Role::getRoleState, "1").list());
     }
 
     @Operation(summary = "角色列表展示")
@@ -50,6 +49,32 @@ public class SysRoleController {
                         Role::getRoleState, query.getRoleState())
                 .orderByDesc(Role::getCreateTime);
         return Result.ok(sysRoleService.page(page, wrapper));
+    }
+
+    @Operation(summary = "角色新增")
+    @PostMapping("role-add")
+    public Result<Boolean> addRole(@RequestBody @Valid Role role) {
+        return Result.ok(sysRoleService.save(role));
+    }
+
+    @Operation(summary = "角色修改")
+    @PutMapping("role-update")
+    public Result<Boolean> updateRole(@RequestBody @Valid Role role) {
+        return Result.ok(sysRoleService.updateById(role));
+    }
+
+    @Operation(summary = "角色删除")
+    @DeleteMapping("role-delete/{id}")
+    public Result<Boolean> deleteRole(@PathVariable Integer id) {
+        return Result.ok(sysRoleService.removeById(id));
+    }
+
+    @Operation(summary = "角色状态修改")
+    @PutMapping("role-state-update")
+    public Result<Boolean> changeRoleState(@RequestBody Map<String, Object> map) {
+        Role role = new Role();
+        BeanUtil.copyProperties(map, role);
+        return Result.ok(sysRoleService.updateById(role));
     }
 
     @Operation(summary = "角色权限树回显")

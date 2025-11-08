@@ -126,7 +126,7 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
     }
 
     /**
-     * 构建权限树
+     * 构建权限树，传递的是不分树型的权限列表
      */
     private List<AuthInfo> buildAuthTree(List<AuthInfo> authInfoList, Integer parentId) {
         List<AuthInfo> firstLevel = new ArrayList<>();
@@ -222,12 +222,17 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
      * 启用/禁用权限
      */
     public Result<String> updateAuthState(Integer authId, String authState) {
-        boolean success = this.update(
-                new LambdaUpdateWrapper<AuthInfo>()
-                        .eq(AuthInfo::getAuthId, authId)
-                        .set(AuthInfo::getAuthState, authState)
-        );
-
+        SysAuthService that = SpringUtil.getAopProxy(this);
+        // 查所有子权限
+        List<AuthInfo> tree = buildAuthTree(that.getAllAuthList(), authId);
+        List<Integer> children = new ArrayList<>();
+        extractAuthIds(tree, children);
+        children.add(authId);
+        // 更新状态
+        boolean success = this.lambdaUpdate()
+                .set(AuthInfo::getAuthState, authState)
+                .in(AuthInfo::getAuthId, children)
+                .update();
         if (success) {
             // 状态变更后清除缓存
             clearAuthCache();

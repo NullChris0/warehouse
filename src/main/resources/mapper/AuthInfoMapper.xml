@@ -24,12 +24,14 @@
     <sql id="Base_Column_List">
         a.auth_id, a.parent_id, a.auth_name, a.auth_url, a.auth_type, a.auth_code, a.auth_order, a.auth_state, a.auth_grade
     </sql>
+    <!-- 要点：多个角色具有相同权限时去重，状态过滤 -->
     <select id="selectAuthInfoByUserId" resultMap="BaseResultMap">
-        SELECT <include refid="Base_Column_List"/>
-        FROM user_role u1
-        LEFT JOIN role_auth u2 ON u1.role_id = u2.role_id
-        LEFT JOIN auth_info a ON u2.auth_id = a.auth_id
-        WHERE u1.user_id = #{userId}
+        SELECT DISTINCT <include refid="Base_Column_List"/>
+        FROM user_role ur
+        LEFT JOIN role r ON ur.role_id = r.role_id AND r.role_state = '1'
+        LEFT JOIN role_auth ra ON r.role_id = ra.role_id
+        LEFT JOIN auth_info a ON ra.auth_id = a.auth_id AND a.auth_state = '1'
+        WHERE ur.user_id = #{userId} AND a.auth_id IS NOT NULL
         ORDER BY a.auth_order, a.auth_id
     </select>
 </mapper>

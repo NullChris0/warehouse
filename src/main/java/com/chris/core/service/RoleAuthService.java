@@ -2,7 +2,6 @@ package com.chris.core.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
-import com.chris.core.entity.Result;
 import com.chris.core.entity.dto.RoleAuthAssignDTO;
 import com.chris.core.entity.po.AuthInfo;
 import com.chris.core.entity.po.Role;
@@ -38,7 +37,7 @@ public class RoleAuthService extends ServiceImpl<RoleAuthMapper, RoleAuth> {
         }
         validateAuthIds(assignDTO);
 
-        // 3. 删除角色原有的权限关联
+        // 3. 删除角色原有的权限关联，相当于删除了禁用的权限的关联
         this.remove(new LambdaQueryWrapper<RoleAuth>()
                 .eq(RoleAuth::getRoleId, assignDTO.getRoleId()));
 
@@ -65,12 +64,11 @@ public class RoleAuthService extends ServiceImpl<RoleAuthMapper, RoleAuth> {
         if (validAuths.size() != assignDTO.getAuthIds().size()) {
             throw new ServiceException(M_ROLE, 501, "存在无效权限", null, assignDTO);
         }
-        // 检查权限状态是否都是启用状态
-        boolean hasAny = validAuths.stream()
-                .anyMatch(auth -> !"1".equals(auth.getAuthState()));
-        if (hasAny) {
-            throw new ServiceException(M_ROLE, 501, "存在已禁用权限", null, assignDTO);
-        }
+        // 删除带授权id中已经禁用的
+        assignDTO.setAuthIds(validAuths.stream()
+                .filter(authInfo -> authInfo.getAuthState().equals("1"))
+                .map(AuthInfo::getAuthId)
+                .toList());
     }
 
 }
