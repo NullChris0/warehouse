@@ -40,4 +40,10 @@ public class SysRoleController {
         wrapper.allEq(true, eqS, false);
         return Result.ok(sysRoleService.getBaseMapper().selectDefaultPage(page, wrapper));
     }
+
+    @Operation(summary = "角色权限树回显")
+    @GetMapping("role-auth")
+    public Result<List<Integer>> getRoleAuth(Integer roleId) {
+        return Result.ok(sysRoleService.getAuthIdsForRole(roleId));
+    }
 }

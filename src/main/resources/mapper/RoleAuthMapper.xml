@@ -13,4 +13,9 @@
     <sql id="Base_Column_List">
         role_auth_id,role_id,auth_id
     </sql>
+    <select id="selectAuthIdByRoleId" resultMap="BaseResultMap">
+        select auth_id
+        from role_auth
+        where role_id = #{roleId,jdbcType=NUMERIC}
+    </select>
 </mapper>

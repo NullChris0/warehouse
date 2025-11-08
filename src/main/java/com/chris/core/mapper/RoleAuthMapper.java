@@ -1,4 +1,6 @@
 package com.chris.core.mapper;
+import java.util.List;
+import org.apache.ibatis.annotations.Param;
 
 import com.chris.core.entity.po.RoleAuth;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -11,6 +13,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 */
 public interface RoleAuthMapper extends BaseMapper<RoleAuth> {
 
+    List<RoleAuth> selectAuthIdByRoleId(@Param("roleId") Integer roleId);
 }
 
 
