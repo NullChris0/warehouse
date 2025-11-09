@@ -19,6 +19,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -117,6 +118,7 @@ public class SysUserController {
     }
 
     @Operation(summary = "新增用户")
+    @PreAuthorize("hasAuthority('user-addUser')")
     @PostMapping("addUser")
     public Result<String> addUser(@RequestBody UserInfoQuery query) {
         return sysUserService.addUser(query) ? Result.ok("用户添加成功") : Result.fail(ResultCode.SYS_ERROR);

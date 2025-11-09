@@ -1,7 +1,6 @@
 package com.chris.core.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.chris.core.constant.Constants;
 import com.chris.core.entity.Result;
@@ -37,7 +36,13 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
      */
     @Cacheable(value = Constants.CACHE_USER_MENUS, key = "#userId")
     public List<AuthInfo> getTreeAuthInfoByUserId(Integer userId) {
-        return buildAuthTree(authInfoMapper.selectAuthInfoByUserId(userId), 0);
+        List<AuthInfo> foobar;
+        if (userId == 1) {
+            foobar = SpringUtil.getAopProxy(this).getAllAuthList();
+        } else {
+            foobar = authInfoMapper.selectAuthInfoByUserId(userId);
+        }
+        return buildAuthTree(foobar, 0);
     }
 
     public List<Integer> getAuthIdsFromUserTree(Integer userId) {
@@ -94,17 +99,20 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
     }
 
     /**
-     * 根据权限类型获取权限树
+     * 获取用户的权限列表，根据权限类型筛选
      */
-    @Cacheable(value = Constants.CACHE_SYS_AUTHS, key = "#authType")
-    public List<AuthInfo> getAuthTreeByType(String authType) {
-        List<AuthInfo> auths = authInfoMapper.selectList(
-                new LambdaQueryWrapper<AuthInfo>()
-                        .eq(AuthInfo::getAuthType, authType) // 按权限类型筛选
-                        .orderByAsc(AuthInfo::getAuthOrder)
-                        .orderByAsc(AuthInfo::getAuthId)
-        );
-        return buildAuthTree(auths, 0);
+    @Cacheable(value = Constants.CACHE_USER_MENUS, key = "#userId + #authType")
+    public List<AuthInfo> getUserAuthListByType(Integer userId, String authType) {
+        List<AuthInfo> foobar;
+        // 超级管理员后门
+        if (userId == 1) {
+            foobar = SpringUtil.getAopProxy(this).getAllAuthList();
+        } else {
+            foobar = authInfoMapper.selectAuthInfoByUserId(userId);
+        }
+        return foobar.stream()
+                .filter(auth -> auth.getAuthType().equals(authType))
+                .toList();
     }
 
     public Result<String> checkNameDuplicate(String authName, String successValue) {

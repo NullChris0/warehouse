@@ -2,19 +2,18 @@ package com.chris.core.entity.vo;
 
 import com.alibaba.fastjson2.annotation.JSONField;
 import com.chris.core.entity.po.AuthInfo;
+import com.chris.core.entity.po.Role;
 import com.chris.core.entity.po.UserInfo;
 import com.chris.core.entity.qo.LoginUserQuery;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotEmpty;
-import lombok.AllArgsConstructor;
+import com.chris.core.service.SysAuthService;
+import com.chris.core.util.SpringUtil;
 import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 /**
  * 表示当前登录用户的实体，可以理解为 DTO。不是原始的用户信息 UserInfo。
@@ -40,8 +39,24 @@ public class LoginUser implements UserDetails {
     }
 
     @Override
+    @JSONField(serialize = false)
     public Collection<? extends GrantedAuthority> getAuthorities() {
-        return List.of();
+        List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+        // 角色权限写入
+        Optional.ofNullable(userInfo.getRoles()).ifPresent(roles -> {
+            for (Role role : roles) {
+                authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getRoleCode()));
+            }
+        });
+        // 按钮级权限筛选，写入
+        Optional.ofNullable(SpringUtil.getBean(SysAuthService.class)
+                .getUserAuthListByType(userId, "3")).ifPresent(authInfos -> {
+            for (AuthInfo authInfo : authInfos) {
+                authorities.add(new SimpleGrantedAuthority(authInfo.getAuthCode()));
+            }
+        });
+        LoggerFactory.getLogger(getClass()).info("当前登录用户的角色和权限：{}", authorities);
+        return authorities;
     }
 
     @Override

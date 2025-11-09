@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.RedisSystemException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -54,7 +55,16 @@ public class GlobalExceptionHandler {
         // 返回给前端统一、模糊的错误提示，避免暴露过多细节
         return Result.fail(ResultCode.SYS_ERROR_ADMIN);
     }
-
+    /**
+     * 捕获 Spring-Security 抛出的权限不足异常（包括 AuthorizationDeniedException）
+     * POV: 这是针对方法级别注解(@PreAuthorize)而言的，方法级别鉴权抛出的未授权异常
+     * 是脱离SpringSecurity过滤器链的，所以不会被AccessDeniedHandler处理
+     */
+    @ExceptionHandler(AccessDeniedException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public Result<Void> handleAccessDenied(AccessDeniedException ex) {
+        return Result.fail(ResultCode.NO_AUTH);
+    }
     @ExceptionHandler(NoResourceFoundException.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     public Result<Void> handleNoResourceFoundException(NoResourceFoundException ex) {
