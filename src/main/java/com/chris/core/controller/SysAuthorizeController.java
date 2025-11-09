@@ -44,7 +44,7 @@ public class SysAuthorizeController {
     }
 
     @Operation(summary = "修改权限")
-    @PutMapping
+    @PutMapping("auth-update")
     public Result<String> authUpdate(@RequestBody AuthInfo info) {
         return sysAuthService.updateAuth(info);
     }

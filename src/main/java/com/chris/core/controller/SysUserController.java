@@ -53,6 +53,7 @@ public class SysUserController {
     }
 
     @Operation(summary = "用户列表")
+    @PreAuthorize("hasAuthority('user-findUser')")
     @GetMapping("user-list")
     public Result<IPage<UserInfo>> getUserList(UserInfoQuery query, HttpServletRequest request) {
         UserInfo actual = BeanUtil.copyProperties(query, UserInfo.class);
@@ -81,6 +82,7 @@ public class SysUserController {
     }
 
     @Operation(summary = "更新用户基本信息")
+    @PreAuthorize("hasAuthority('user-updateUser')")
     @PutMapping("updateUser")
     public Result<String> updateUser(@RequestBody UserInfoQuery query) {
         return Optional.ofNullable(query)
@@ -98,6 +100,7 @@ public class SysUserController {
     }
 
     @Operation(summary = "更新用户状态")
+    @PreAuthorize("hasAuthority('user-updateState')")
     @PutMapping("updateState")
     public void updateState(HttpServletResponse response, HttpServletRequest request) {
         RequestDispatcher dispatcher = request.getRequestDispatcher("updateUser");
@@ -109,6 +112,7 @@ public class SysUserController {
     }
 
     @Operation(summary = "删除某个用户")
+    @PreAuthorize("hasAuthority('user-deleteUser')")
     @DeleteMapping("deleteUser/{userId}")
     public Result<String> deleteUser(@PathVariable Integer userId) {
         return Optional.ofNullable(userId)
@@ -125,12 +129,14 @@ public class SysUserController {
     }
 
     @Operation(summary = "重置密码")
+    @PreAuthorize("hasAuthority('user-resetPwd')")
     @PutMapping("updatePwd/{userId}")
     public Result<String> updatePwd(@PathVariable Integer userId) {
         return sysUserService.resetPassword(userId) ? Result.ok() : Result.fail(ResultCode.SYS_ERROR);
     }
 
     @Operation(summary = "分配角色")
+    @PreAuthorize("hasAuthority('user-assignRole')")
     @PutMapping("assignRole")
     public Result<Boolean> assignRole(@RequestBody @Valid UserRoleAssignDTO roleData) {
         boolean res = userRoleService.assignRolesToUser(roleData);

@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -38,6 +39,7 @@ public class SysRoleController {
     }
 
     @Operation(summary = "角色列表展示")
+    @PreAuthorize("hasAuthority('role-findRole')")
     @GetMapping("role-page-list")
     public Result<IPage<Role>> getRoleListByUserId(Role query) {
         IPage<Role> page = PageDomain.buildFromRequest().toPage();
@@ -48,30 +50,33 @@ public class SysRoleController {
                 .like(ObjectUtil.isNotEmpty(query.getRoleCode()),
                         Role::getRoleCode, query.getRoleCode())
                 .eq(ObjectUtil.isNotEmpty(query.getRoleState()),
-                        Role::getRoleState, query.getRoleState())
-                .orderByAsc(Role::getCreateTime);
-        return Result.ok(sysRoleService.page(page, wrapper));
+                        Role::getRoleState, query.getRoleState());
+        return Result.ok(sysRoleService.pageWithCreateUser(page, wrapper));
     }
 
     @Operation(summary = "角色新增")
+    @PreAuthorize("hasAuthority('role-addRole')")
     @PostMapping("role-add")
     public Result<Boolean> addRole(@RequestBody @Valid Role role) {
         return Result.ok(sysRoleService.save(role));
     }
 
     @Operation(summary = "角色修改")
+    @PreAuthorize("hasAuthority('role-updateRole')")
     @PutMapping("role-update")
     public Result<Boolean> updateRole(@RequestBody @Valid Role role) {
         return Result.ok(sysRoleService.updateById(role));
     }
 
     @Operation(summary = "角色删除")
+    @PreAuthorize("hasAuthority('role-deleteRole')")
     @DeleteMapping("role-delete/{id}")
     public Result<Boolean> deleteRole(@PathVariable Integer id) {
         return Result.ok(sysRoleService.removeById(id));
     }
 
     @Operation(summary = "角色状态修改")
+    @PreAuthorize("hasAuthority('role-updateState')")
     @PutMapping("role-state-update")
     public Result<Boolean> changeRoleState(@RequestBody Map<String, Object> map) {
         Role role = new Role();
@@ -87,6 +92,7 @@ public class SysRoleController {
     }
 
     @Operation(summary = "角色授权")
+    @PreAuthorize("hasAuthority('role-updateAuth')")
     @PutMapping("auth-grant")
     public Result<Boolean> assignAuths(@RequestBody @Valid RoleAuthAssignDTO assignDTO) {
         boolean res = roleAuthService.assignAuthsToRole(assignDTO);

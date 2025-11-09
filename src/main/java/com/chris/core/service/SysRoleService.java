@@ -1,5 +1,7 @@
 package com.chris.core.service;
 
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.chris.core.entity.po.Role;
 import com.chris.core.entity.po.RoleAuth;
@@ -31,6 +33,13 @@ public class SysRoleService extends ServiceImpl<RoleMapper, Role> {
                 .eq(Role::getRoleId, roleId)
                 .eq(Role::getRoleState, "1")
                 .one();
+    }
+
+    /**
+     * 分页查询角色列表（关联创建人信息）
+     */
+    public IPage<Role> pageWithCreateUser(IPage<Role> page, Wrapper<Role> wrapper) {
+        return baseMapper.selectDefaultPage(page, wrapper);
     }
 
 }
