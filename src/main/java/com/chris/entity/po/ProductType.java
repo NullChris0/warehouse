@@ -1,10 +1,13 @@
 package com.chris.entity.po;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.experimental.Accessors;
+
+import java.util.List;
 
 /**
  * @TableName product_type
@@ -23,4 +26,7 @@ public class ProductType {
     private String typeName;
 
     private String typeDesc;
+
+    @TableField(exist = false)
+    private List<ProductType> children;
 }
