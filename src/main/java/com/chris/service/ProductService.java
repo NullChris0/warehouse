@@ -1,7 +1,9 @@
 package com.chris.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.chris.entity.po.Product;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.chris.entity.dto.ProductDTO;
 
 /**
 * @author qiaoy
@@ -10,4 +12,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
 */
 public interface ProductService extends IService<Product> {
 
+    IPage<ProductDTO> defaultPageList(IPage<ProductDTO> page, ProductDTO query);
 }

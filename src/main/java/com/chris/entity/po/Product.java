@@ -4,16 +4,20 @@ import com.baomidou.mybatisplus.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.Date;
+
+import com.chris.core.entity.BaseEntity;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
 
 /**
  * @TableName product
  */
 @TableName(value ="product")
+@EqualsAndHashCode(callSuper = false)
 @Data
 @Accessors(chain = true)
-public class Product {
+public class Product extends BaseEntity {
     @TableId(type = IdType.AUTO)
     private Integer productId;
 
@@ -44,16 +48,6 @@ public class Product {
     private BigDecimal salePrice;
 
     private BigDecimal memPrice;
-
-    @TableField(fill = FieldFill.INSERT)
-    private Date createTime;
-
-    @TableField(fill = FieldFill.INSERT_UPDATE)
-    private Date updateTime;
-
-    private Integer createBy;
-
-    private Integer updateBy;
 
     private String imgs;
 

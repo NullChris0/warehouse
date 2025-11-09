@@ -1,7 +1,10 @@
 package com.chris.mapper;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.chris.entity.po.Product;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.chris.entity.dto.ProductDTO;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author qiaoy
@@ -11,6 +14,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 */
 public interface ProductMapper extends BaseMapper<Product> {
 
+    IPage<ProductDTO> defaultPageList(IPage<ProductDTO> page, @Param("q")ProductDTO query);
 }
 
 

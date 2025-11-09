@@ -1,6 +1,5 @@
 package com.chris.core.controller;
 
-import com.chris.core.annotation.Log;
 import com.chris.core.entity.vo.LoginUser;
 import com.chris.core.service.SysAuthService;
 import com.chris.core.service.SysLoginService;
@@ -16,7 +15,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.annotation.Resource;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import javax.imageio.ImageIO;

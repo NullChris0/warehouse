@@ -34,8 +34,8 @@ mybatis-plus:
       logic-not-delete-value: 0
 
 file:
-  upload-path: classpath:static/img/upload
-  access-path: /img/upload/
+  upload-path: D:/JavaLearn/warehouse_main/warehouse_boot_api/src/main/resources/static
+  access-path: /img/upload
 
 jwt:
   token:
