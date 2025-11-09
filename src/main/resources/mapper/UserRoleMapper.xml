@@ -16,7 +16,10 @@
 
     <sql id="UserRoleVO">
         r.role_id,
-        r.role_name
+        r.role_name,
+        r.role_desc,
+        r.role_code,
+        r.role_state
     </sql>
 
     <select id="selectRolesByUserId" resultType="role">

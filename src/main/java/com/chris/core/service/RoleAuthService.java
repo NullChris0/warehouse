@@ -51,6 +51,7 @@ public class RoleAuthService extends ServiceImpl<RoleAuthMapper, RoleAuth> {
         boolean saveSuccess = SpringUtil.getAopProxy(this).saveBatch(roleAuths);
         log.info("角色 {} 的权限已更新，新权限ID: {}", role.getRoleName()
                 , assignDTO.getAuthIds());
+        sysAuthService.clearAuthCache();
         return saveSuccess;
     }
 

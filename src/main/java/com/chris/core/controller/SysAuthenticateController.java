@@ -52,7 +52,6 @@ public class SysAuthenticateController {
      */
     @PostMapping("/login")
     @Operation(summary = "登录", description = "登录接口，将token作为响应体返回")
-    @Log(title = "用户登录")
     public Result<String> login(@RequestBody LoginUserQuery user) {
         String token = sysLoginService.login(user);
         return Result.ok(token);

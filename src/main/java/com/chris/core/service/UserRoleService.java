@@ -25,6 +25,7 @@ import java.util.List;
 public class UserRoleService extends ServiceImpl<UserRoleMapper, UserRole> {
 
     private final SysUserService sysUserService;
+    private final SysAuthService sysAuthService;
 
     @Transactional(rollbackFor = Exception.class, propagation = Propagation.REQUIRES_NEW)
     public boolean assignRolesToUser(UserRoleAssignDTO assignDTO) {
@@ -47,6 +48,7 @@ public class UserRoleService extends ServiceImpl<UserRoleMapper, UserRole> {
         boolean saveSuccess = SpringUtil.getAopProxy(this).saveBatch(userRoles);
         log.info("用户 {} 的角色已更新，新角色: {}", user.getUserCode()
                 , assignDTO.getRoleList().stream().map(Role::getRoleName).toList());
+        sysAuthService.clearUserMenuCache(user.getUserId(), "3");
         return saveSuccess;
     }
 }

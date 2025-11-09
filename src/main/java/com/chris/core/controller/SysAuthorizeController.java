@@ -90,7 +90,7 @@ public class SysAuthorizeController {
     @Operation(summary = "清除用户菜单缓存")
     @PostMapping("clear-user-cache/{userId}")
     public Result<String> clearUserMenuCache(@PathVariable Integer userId) {
-        sysAuthService.clearUserMenuCache(userId);
+        sysAuthService.clearUserMenuCache(userId, "3");
         return Result.ok();
     }
 

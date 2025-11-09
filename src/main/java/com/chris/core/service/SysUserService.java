@@ -122,7 +122,7 @@ public class SysUserService extends ServiceImpl<UserInfoMapper, UserInfo> implem
     }
 
     public List<Role> selectSingleUserRoles(Integer userId) {
-        return selectRoleByUserIds(Collections.singletonList(userId)).get(userId);
+        return userRoleMapper.selectRolesByUserId(userId);
     }
 
     public boolean addUser(UserInfoQuery userInfoQO) {

@@ -253,8 +253,9 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
     /**
      * 清除指定用户的菜单缓存
      */
-    public void clearUserMenuCache(Integer userId) {
+    public void clearUserMenuCache(Integer userId, String authType) {
         SpringUtil.clearCacheByKey(Constants.CACHE_USER_MENUS, userId);
+        SpringUtil.clearCacheByKey(Constants.CACHE_USER_MENUS, userId + authType);
     }
 
     /**

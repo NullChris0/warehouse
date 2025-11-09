@@ -10,6 +10,7 @@ import com.chris.core.entity.Result;
 import com.chris.core.entity.dto.RoleAuthAssignDTO;
 import com.chris.core.entity.po.Role;
 import com.chris.core.service.RoleAuthService;
+import com.chris.core.service.SysAuthService;
 import com.chris.core.service.SysRoleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,6 +29,7 @@ public class SysRoleController {
 
     private final SysRoleService sysRoleService;
     private final RoleAuthService roleAuthService;
+    private final SysAuthService sysAuthService;
 
     @Operation(summary = "分配用户角色的全部角色信息")
     @GetMapping("role-list")
@@ -47,7 +49,7 @@ public class SysRoleController {
                         Role::getRoleCode, query.getRoleCode())
                 .eq(ObjectUtil.isNotEmpty(query.getRoleState()),
                         Role::getRoleState, query.getRoleState())
-                .orderByDesc(Role::getCreateTime);
+                .orderByAsc(Role::getCreateTime);
         return Result.ok(sysRoleService.page(page, wrapper));
     }
 
@@ -74,6 +76,7 @@ public class SysRoleController {
     public Result<Boolean> changeRoleState(@RequestBody Map<String, Object> map) {
         Role role = new Role();
         BeanUtil.copyProperties(map, role);
+        sysAuthService.clearAllUserMenuCache();
         return Result.ok(sysRoleService.updateById(role));
     }
 
