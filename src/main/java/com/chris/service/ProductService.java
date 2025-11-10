@@ -1,9 +1,12 @@
 package com.chris.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.chris.core.entity.dto.StoreInventoryDTO;
 import com.chris.entity.po.Product;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.chris.entity.dto.ProductDTO;
+
+import java.util.List;
 
 /**
 * @author qiaoy
@@ -13,4 +16,6 @@ import com.chris.entity.dto.ProductDTO;
 public interface ProductService extends IService<Product> {
 
     IPage<ProductDTO> defaultPageList(IPage<ProductDTO> page, ProductDTO query);
+
+    List<StoreInventoryDTO> findStoreInventory();
 }
