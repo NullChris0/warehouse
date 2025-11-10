@@ -1,5 +1,7 @@
 package com.chris.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.chris.entity.dto.InstoreDTO;
 import com.chris.entity.po.InStore;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -10,4 +12,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
 */
 public interface InStoreService extends IService<InStore> {
 
+    IPage<InstoreDTO> defaultPageList(IPage<InstoreDTO> page, InstoreDTO dto);
 }

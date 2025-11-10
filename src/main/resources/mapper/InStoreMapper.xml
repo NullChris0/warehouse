@@ -18,4 +18,39 @@
         ins_id,store_id,product_id,in_num,create_by,create_time,
         is_in
     </sql>
+
+    <sql id="instoreDTOColumns">
+        ins.ins_id,
+       s.store_name,
+       p.product_name,
+       ins.in_num,
+       p.in_price,
+       ins.is_in,
+       u.user_code,
+       ins.create_time
+    </sql>
+    <select id="defaultPageList" resultType="instoreDTO">
+        select
+        <include refid="instoreDTOColumns"/>
+        from in_store ins
+        left join store s on s.store_id = ins.store_id
+        left join product p on p.product_id = ins.product_id
+        left join user_info u on u.user_id = ins.create_by
+        <where>
+            <if test="dto.storeId != null and dto.storeId != ''">
+                AND ins.store_id = #{dto.storeId}
+            </if>
+            <!-- 与 DATETIME 比较：左闭右开 -->
+            <if test="dto.startTime != null">
+                AND ins.create_time <![CDATA[>=]]> #{dto.startDateTime}
+            </if>
+            <if test="dto.endTime != null">
+                AND ins.create_time <![CDATA[<]]> #{dto.endExclusiveDateTime}
+            </if>
+            <if test="dto.productName != null and dto.productName != ''">
+                AND p.product_name LIKE CONCAT('%', #{dto.productName}, '%')
+            </if>
+        </where>
+
+    </select>
 </mapper>
