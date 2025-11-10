@@ -1,5 +1,7 @@
 package com.chris.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.chris.entity.dto.BuyListDTO;
 import com.chris.entity.po.BuyList;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -10,4 +12,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
 */
 public interface BuyListService extends IService<BuyList> {
 
+    IPage<BuyListDTO> defaultPageList(IPage<BuyListDTO> page, BuyListDTO dto);
 }

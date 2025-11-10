@@ -22,4 +22,43 @@
         buy_id,product_id,store_id,buy_num,fact_buy_num,buy_time,
         supply_id,place_id,buy_user,phone,is_in
     </sql>
+
+    <sql id="buyListDTOColumns">
+        s.store_name,
+       p.product_name,
+       buy.buy_num,  -- 预计采购
+       buy.fact_buy_num,  -- 实际采购
+       buy.buy_user,
+       buy.buy_time,
+       buy.phone,
+       buy.is_in
+    </sql>
+
+    <select id="defaultPageList" resultType="BuyListDTO">
+        SELECT <include refid="buyListDTOColumns"/>
+        FROM buy_list buy
+        LEFT JOIN store s ON s.store_id = buy.store_id
+        LEFT JOIN product p ON p.product_id = buy.product_id
+        <where>
+            <if test="dto.storeId != null and dto.storeId != ''">
+                AND buy.store_id = #{dto.storeId}
+            </if>
+            <!-- 与 DATETIME 比较：左闭右开 -->
+            <if test="dto.startTime != null">
+                AND buy.buy_time <![CDATA[>=]]> #{dto.startDateTime}
+            </if>
+            <if test="dto.endTime != null">
+                AND buy.buy_time <![CDATA[<]]> #{dto.endExclusiveDateTime}
+            </if>
+            <if test="dto.productName != null and dto.productName != ''">
+                AND p.product_name LIKE CONCAT('%', #{dto.productName}, '%')
+            </if>
+            <if test="dto.buyUser != null and dto.buyUser != ''">
+                AND buy.buy_user LIKE CONCAT('%', #{dto.buyUser}, '%')
+            </if>
+            <if test="dto.isIn != null and dto.isIn != ''">
+                AND buy.is_in = #{dto.isIn}
+            </if>
+        </where>
+    </select>
 </mapper>
