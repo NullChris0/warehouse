@@ -1,7 +1,10 @@
 package com.chris.mapper;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.chris.entity.dto.OutstoreDTO;
 import com.chris.entity.po.OutStore;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author qiaoy
@@ -11,6 +14,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 */
 public interface OutStoreMapper extends BaseMapper<OutStore> {
 
+    IPage<OutstoreDTO> defaultPageList(IPage<OutstoreDTO> page, @Param("dto") OutstoreDTO dto);
 }
 
 

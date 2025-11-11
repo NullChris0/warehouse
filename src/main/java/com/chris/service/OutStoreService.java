@@ -1,5 +1,7 @@
 package com.chris.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.chris.entity.dto.OutstoreDTO;
 import com.chris.entity.po.OutStore;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -9,5 +11,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
 * @createDate 2025-08-27 09:30:57
 */
 public interface OutStoreService extends IService<OutStore> {
-
+    IPage<OutstoreDTO> defaultPageList(IPage<OutstoreDTO> page, OutstoreDTO dto);
 }

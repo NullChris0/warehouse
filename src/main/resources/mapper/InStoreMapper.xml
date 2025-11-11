@@ -50,6 +50,9 @@
             <if test="dto.productName != null and dto.productName != ''">
                 AND p.product_name LIKE CONCAT('%', #{dto.productName}, '%')
             </if>
+            <if test="dto.isIn != null and dto.isIn != ''">
+                AND ins.is_in = #{dto.isIn}
+            </if>
         </where>
 
     </select>

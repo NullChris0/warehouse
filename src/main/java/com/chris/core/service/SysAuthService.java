@@ -38,7 +38,9 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
     public List<AuthInfo> getTreeAuthInfoByUserId(Integer userId) {
         List<AuthInfo> foobar;
         if (userId == 1) {
-            foobar = SpringUtil.getAopProxy(this).getAllAuthList();
+            foobar = SpringUtil.getAopProxy(this).getAllAuthList().stream()
+                    .filter(authInfo -> authInfo.getAuthState().equals("1"))
+                    .toList();
         } else {
             foobar = authInfoMapper.selectAuthInfoByUserId(userId);
         }

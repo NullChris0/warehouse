@@ -20,4 +20,41 @@
         outs_id,product_id,store_id,tally_id,out_price,out_num,
         create_by,create_time,is_out
     </sql>
+
+    <sql id="outstoreDTOColumns">
+        outs.outs_id,
+       s.store_name,
+       p.product_name,
+       u2.user_code as tally_code,
+       outs.out_num,
+       outs.is_out,
+       u.user_code,
+       outs.create_time
+    </sql>
+    <select id="defaultPageList" resultType="outstoreDTO">
+        select <include refid="outstoreDTOColumns"/>
+        from out_store outs
+        left join store s on s.store_id = outs.store_id
+        left join product p on p.product_id = outs.product_id
+        left join user_info u on u.user_id = outs.create_by
+        left join user_info u2 on u2.user_id = outs.tally_id
+        <where>
+            <if test="dto.storeId != null and dto.storeId != ''">
+                AND outs.store_id = #{dto.storeId}
+            </if>
+            <!-- 与 DATETIME 比较：左闭右开 -->
+            <if test="dto.startTime != null">
+                AND outs.create_time <![CDATA[>=]]> #{dto.startDateTime}
+            </if>
+            <if test="dto.endTime != null">
+                AND outs.create_time <![CDATA[<]]> #{dto.endExclusiveDateTime}
+            </if>
+            <if test="dto.productName != null and dto.productName != ''">
+                AND p.product_name LIKE CONCAT('%', #{dto.productName}, '%')
+            </if>
+            <if test="dto.isOut != null and dto.isOut != ''">
+                AND outs.is_out = #{dto.isOut}
+            </if>
+        </where>
+    </select>
 </mapper>
