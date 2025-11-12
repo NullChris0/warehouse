@@ -1,5 +1,6 @@
 package com.chris.service.impl;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.chris.entity.po.Store;
 import com.chris.service.StoreService;
@@ -15,6 +16,10 @@ import org.springframework.stereotype.Service;
 public class StoreServiceImpl extends ServiceImpl<StoreMapper, Store>
     implements StoreService{
 
+    @Override
+    public IPage<Store> defaultPageList(IPage<Store> page, Store store) {
+        return baseMapper.defaultPageList(page, store);
+    }
 }
 
 

@@ -1,5 +1,6 @@
 package com.chris.service;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.chris.entity.po.Store;
 import com.baomidou.mybatisplus.extension.service.IService;
 
@@ -10,4 +11,5 @@ import com.baomidou.mybatisplus.extension.service.IService;
 */
 public interface StoreService extends IService<Store> {
 
+    IPage<Store> defaultPageList(IPage<Store> page, Store store);
 }

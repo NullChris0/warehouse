@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.chris.mapper.TransshipmentMapper">
+
+    <resultMap id="BaseResultMap" type="com.chris.entity.po.Transshipment">
+            <id property="transId" column="trans_id" />
+            <result property="targetStoreId" column="target_store_id" />
+            <result property="sourceStoreId" column="source_store_id" />
+            <result property="targetProductId" column="target_product_id" />
+            <result property="sourceProductId" column="source_product_id" />
+            <result property="transNum" column="trans_num" />
+            <result property="auditState" column="audit_state" />
+            <result property="createBy" column="create_by" />
+            <result property="createTime" column="create_time" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        trans_id,target_store_id,source_store_id,target_product_id,source_product_id,trans_num,
+        audit_state,create_by,create_time
+    </sql>
+
+    <sql id="transshipmentVO">
+        t.trans_id AS transId,
+        ts.store_name AS targetStoreName,
+        tp.product_name AS targetProductName,
+        ss.store_name AS sourceStoreName,
+        sp.product_name AS sourceProductName,
+        t.trans_num,
+        t.audit_state AS auditState,
+        u.user_name AS createName,
+        t.create_time AS createTime
+    </sql>
+    <select id="defaultPageList" resultType="transshipmentVO">
+        SELECT <include refid="transshipmentVO"/>
+        FROM transshipment t
+        LEFT JOIN store ts ON t.target_store_id = ts.store_id
+        LEFT JOIN store ss ON t.source_store_id = ss.store_id
+        LEFT JOIN product tp ON t.target_product_id = tp.product_id
+        LEFT JOIN product sp ON t.source_product_id = sp.product_id
+        LEFT JOIN user_info u ON t.create_by = u.user_id
+        <where>
+            <if test="dto.params.targetStoreId != null">
+                AND t.target_store_id = #{dto.params.targetStoreId}
+            </if>
+            <if test="dto.params.sourceStoreId != null">
+                AND t.source_store_id = #{dto.params.sourceStoreId}
+            </if>
+            <if test="dto.targetProductName != null and dto.targetProductName != ''">
+                AND tp.product_name LIKE CONCAT('%', #{dto.targetProductName}, '%')
+            </if>
+            <if test="dto.sourceProductName != null and dto.sourceProductName != ''">
+                AND sp.product_name LIKE CONCAT('%', #{dto.sourceProductName}, '%')
+            </if>
+            <if test="dto.createName != null and dto.createName != ''">
+                AND u.user_name LIKE CONCAT('%', #{dto.createName}, '%')
+            </if>
+        </where>
+        ORDER BY t.create_time DESC
+    </select>
+</mapper>

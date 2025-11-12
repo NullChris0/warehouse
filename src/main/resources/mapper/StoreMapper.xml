@@ -16,4 +16,32 @@
     <sql id="Base_Column_List">
         store_id,store_name,store_num,store_address,concat,phone
     </sql>
+
+    <sql id="storeDTOColumns">
+        s.store_id,
+       s.store_name,
+       s.store_num,
+       s.store_address,
+       s.concat,
+       s.phone
+    </sql>
+
+    <select id="defaultPageList" resultType="store">
+        select <include refid="storeDTOColumns"/>
+        from store s
+        <where>
+            <if test="dto.storeName != null and dto.storeName != ''">
+                AND s.store_name LIKE CONCAT('%', #{dto.storeName}, '%')
+            </if>
+            <if test="dto.storeAddress != null and dto.storeAddress != ''">
+                AND s.store_address LIKE CONCAT('%', #{dto.storeAddress}, '%')
+            </if>
+            <if test="dto.concat != null and dto.concat != ''">
+                AND s.concat LIKE CONCAT('%', #{dto.concat}, '%')
+            </if>
+            <if test="dto.phone != null and dto.phone != ''">
+                AND s.phone LIKE CONCAT('%', #{dto.phone}, '%')
+            </if>
+        </where>
+    </select>
 </mapper>
