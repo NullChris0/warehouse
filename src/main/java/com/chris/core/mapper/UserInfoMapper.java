@@ -1,6 +1,5 @@
 package com.chris.core.mapper;
 
-import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.chris.core.entity.po.UserInfo;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
@@ -15,8 +14,10 @@ import org.apache.ibatis.annotations.Param;
 */
 public interface UserInfoMapper extends BaseMapper<UserInfo> {
 
-    // 针对创建人字段，重写默认查询
-    IPage<UserInfo> selectDefaultPage(IPage<UserInfo> page, @Param("ew") Wrapper<UserInfo> wrapper);
+    /**
+     * 针对创建人字段，重写默认查询，查询参数是userCode/userState/userRole
+     */
+    IPage<UserInfo> selectDefaultPage(IPage<UserInfo> page, @Param("q") UserInfo query);
 }
 
 

@@ -1,8 +1,6 @@
 package com.chris.core.service;
 
-import cn.hutool.core.map.MapUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.chris.core.constant.Constants;
@@ -90,17 +88,8 @@ public class SysUserService extends ServiceImpl<UserInfoMapper, UserInfo> implem
         if (Boolean.TRUE.equals(isExport)) {
             page.setSize(Long.MAX_VALUE);
         }
-        QueryWrapper<UserInfo> wrapper = new QueryWrapper<>();
-        // 自己的查询方法要加删除过滤
-        Map<String, Object> eqS = MapUtil.<String, Object>builder()
-                .put("u.user_code", query.getUserCode())
-                .put("u.user_state", query.getUserState())
-                .put("u.user_type", query.getUserType())
-                .put("u.is_delete", 0)
-                .build();
-        // 重点：过滤多个空查询参数，MyBatis自带了这个功能，而且很方便
-        wrapper.allEq(true, eqS, false);
-        IPage<UserInfo> users = userInfoMapper.selectDefaultPage(page, wrapper);
+        IPage<UserInfo> users = userInfoMapper.selectDefaultPage(page, query);
+
         // 为角色属性赋值
         List<Integer> userIds = users.getRecords().stream()
                 .map(UserInfo::getUserId)

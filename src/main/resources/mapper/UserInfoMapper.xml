@@ -55,7 +55,20 @@
         from user_info u
         left join user_info u2 on u.create_by = u2.user_id
         <where>
-            ${ew.sqlSegment}  <!-- 'ew' is the standard name for the wrapper parameter -->
+            u.is_delete = 0
+        <if test="q.userState != null and q.userState != ''">
+            AND u.user_state = #{q.userState}
+        </if>
+        <if test="q.userCode != null and q.userCode != ''">
+            AND u.user_code LIKE concat('%',#{q.userCode})
+        </if>
+        <if test="q.searchValue != null and q.searchValue != ''">
+            AND EXISTS (
+                SELECT 1 FROM user_role ur
+                WHERE ur.user_id = u.user_id
+                AND ur.role_id = #{q.searchValue}
+            )
+        </if>
         </where>
     </select>
 

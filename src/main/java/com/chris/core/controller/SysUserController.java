@@ -1,6 +1,5 @@
 package com.chris.core.controller;
 
-import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.chris.core.entity.Result;
 import com.chris.core.entity.dto.UserRoleAssignDTO;
@@ -55,10 +54,9 @@ public class SysUserController {
     @Operation(summary = "用户列表")
     @PreAuthorize("hasAuthority('user-findUser')")
     @GetMapping("user-list")
-    public Result<IPage<UserInfo>> getUserList(UserInfoQuery query, HttpServletRequest request) {
-        UserInfo actual = BeanUtil.copyProperties(query, UserInfo.class);
+    public Result<IPage<UserInfo>> getUserList(UserInfo query, HttpServletRequest request) {
         Boolean isExport = (Boolean) request.getAttribute("IS_EXPORT");
-        IPage<UserInfo> result = sysUserService.selectUserInfoPage(actual, isExport);
+        IPage<UserInfo> result = sysUserService.selectUserInfoPage(query, isExport);
         return Result.ok(result);
     }
 
@@ -150,5 +148,11 @@ public class SysUserController {
     @GetMapping("user-auth")
     public Result<List<Integer>> getUserAuth(Integer userId) {
         return Result.ok(sysAuthService.getAuthIdsFromUserTree(userId));
+    }
+
+    @Operation(summary = "用户批量删除")
+    @DeleteMapping("deleteUserList")
+    public Result<Boolean> deleteUserList(@RequestBody List<Integer> ids) {
+        return Result.ok(sysUserService.removeByIds(ids));
     }
 }
