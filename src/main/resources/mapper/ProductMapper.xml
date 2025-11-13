@@ -48,6 +48,8 @@
         <result column="sale_price" property="salePrice" jdbcType="DECIMAL"/>
         <result column="product_date" property="productDate" jdbcType="DATE"/>
         <result column="supp_date" property="suppDate" jdbcType="DATE"/>
+        <result column="in_price" property="inPrice" jdbcType="DECIMAL"/>
+        <result column="product_num" property="productNum" jdbcType="VARCHAR"/>
         <!-- 关联实体信息 -->
         <result column="brand_name" property="brandName" jdbcType="VARCHAR"/>
         <result column="type_name" property="typeName" jdbcType="VARCHAR"/>
@@ -68,6 +70,8 @@
         p.sale_price,
         p.product_date,
         p.supp_date,
+        p.product_num,
+        p.in_price,
         -- 关联实体信息
         b.brand_name,
         t.type_name,

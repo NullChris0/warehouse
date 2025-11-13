@@ -23,6 +23,8 @@ public class ProductDTO {
     private String unitName;
     private LocalDate productDate;
     private LocalDate suppDate;
+    private BigDecimal inPrice;
+    private String productNum;
 
     @TableField(exist = false)
     private String isOverDate;  // 与前端配合

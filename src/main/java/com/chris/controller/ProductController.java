@@ -46,7 +46,9 @@ public class ProductController {
     @Operation(summary = "供应商列表")
     @GetMapping("supply-list")
     public Result<List<Supply>> supplyList() {
-        return Result.ok(supplyService.list());
+        return Result.ok(supplyService.lambdaQuery()
+                .eq(Supply::getIsDelete, "0")
+                .list());
     }
 
     @Operation(summary = "产地列表")
