@@ -30,7 +30,7 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
     private AuthInfoMapper authInfoMapper;
     
     @Resource
-    private RoleAuthMapper roleAuthMapper;
+    public RoleAuthMapper roleAuthMapper;
 
     /**
      * 为前端返回权限信息树，用于为当前登录用户渲染菜单

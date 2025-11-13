@@ -6,9 +6,11 @@ import com.chris.core.entity.dto.RoleAuthAssignDTO;
 import com.chris.core.entity.po.AuthInfo;
 import com.chris.core.entity.po.Role;
 import com.chris.core.entity.po.RoleAuth;
+import com.chris.core.entity.po.UserRole;
 import com.chris.core.exception.ServiceException;
 import com.chris.core.mapper.RoleAuthMapper;
 import com.chris.core.util.SpringUtil;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,15 +21,12 @@ import static com.chris.core.constant.Constants.M_ROLE;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class RoleAuthService extends ServiceImpl<RoleAuthMapper, RoleAuth> {
 
     private final SysAuthService sysAuthService;
     private final SysRoleService sysRoleService;
-
-    public RoleAuthService(SysAuthService sysAuthService, SysRoleService sysRoleService) {
-        this.sysAuthService = sysAuthService;
-        this.sysRoleService = sysRoleService;
-    }
+    private final UserRoleService userRoleService;
 
     @Transactional(rollbackFor = Exception.class)
     public boolean assignAuthsToRole(RoleAuthAssignDTO assignDTO) {
@@ -70,6 +69,25 @@ public class RoleAuthService extends ServiceImpl<RoleAuthMapper, RoleAuth> {
                 .filter(authInfo -> authInfo.getAuthState().equals("1"))
                 .map(AuthInfo::getAuthId)
                 .toList());
+    }
+
+    /**
+     * 要删除两张关联表！
+     */
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean deleteRoleCascade(Integer roleId) {
+        if (roleId == null) return false;
+        // 先删关联，避免外键约束或脏数据
+        userRoleService.remove(new LambdaQueryWrapper<UserRole>()
+                .eq(UserRole::getRoleId, roleId));
+        this.remove(new LambdaQueryWrapper<RoleAuth>()
+                .eq(RoleAuth::getRoleId, roleId));
+
+        boolean removed = sysRoleService.removeById(roleId);
+        if (removed) {
+            sysAuthService.clearAllUserMenuCache();
+        }
+        return removed;
     }
 
 }

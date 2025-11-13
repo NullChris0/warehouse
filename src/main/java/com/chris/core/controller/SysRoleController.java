@@ -73,7 +73,7 @@ public class SysRoleController {
     @PreAuthorize("hasAuthority('role-deleteRole')")
     @DeleteMapping("role-delete/{id}")
     public Result<Boolean> deleteRole(@PathVariable Integer id) {
-        return Result.ok(sysRoleService.removeById(id));
+        return Result.ok(roleAuthService.deleteRoleCascade(id));
     }
 
     @Operation(summary = "角色状态修改")

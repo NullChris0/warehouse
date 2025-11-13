@@ -7,17 +7,16 @@ import com.chris.core.entity.po.Role;
 import com.chris.core.entity.po.RoleAuth;
 import com.chris.core.mapper.RoleAuthMapper;
 import com.chris.core.mapper.RoleMapper;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class SysRoleService extends ServiceImpl<RoleMapper, Role> {
-    private final RoleAuthMapper roleAuthMapper;
 
-    public SysRoleService(RoleAuthMapper roleAuthMapper) {
-        this.roleAuthMapper = roleAuthMapper;
-    }
+    private final RoleAuthMapper roleAuthMapper;
 
     public List<Integer> getAuthIdsForRole(Integer roleId) {
         return roleAuthMapper.selectAuthIdByRoleId(roleId).stream()
