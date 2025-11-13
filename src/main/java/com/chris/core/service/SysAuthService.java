@@ -11,6 +11,7 @@ import com.chris.core.mapper.AuthInfoMapper;
 import com.chris.core.mapper.RoleAuthMapper;
 import com.chris.core.util.SpringUtil;
 import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -151,12 +152,59 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
         return firstLevel;
     }
 
+    /**
+     * 统一的前置去重校验:<p>
+     * - type=1: 按 (type, name)
+     * - type=2: 按 (type, name, url)
+     * - type=3: 按 (type, name, url, code)
+     * 更新时传入 excludeId 用于排除自身
+     */
+    private Result<Void> preCheckAuth(Integer authType, String name, String url, String code, Integer excludeId) {
+        switch (authType) {
+            case 1 -> {
+                boolean exists = this.lambdaQuery()
+                        .eq(AuthInfo::getAuthType, authType)
+                        .eq(AuthInfo::getAuthName, name)
+                        .ne(excludeId != null, AuthInfo::getAuthId, excludeId)
+                        .exists();
+                if (exists) {
+                    return Result.fail(500, "同类型下的权限名称已存在");
+                }
+            }
+            case 2 -> {
+                boolean exists = this.lambdaQuery()
+                        .eq(AuthInfo::getAuthType, authType)
+                        .eq(AuthInfo::getAuthName, name)
+                        .eq(AuthInfo::getAuthUrl, url)
+                        .ne(excludeId != null, AuthInfo::getAuthId, excludeId)
+                        .exists();
+                if (exists) {
+                    return Result.fail(500, "同类型下的名称+URL组合已存在");
+                }
+            }
+            case 3 -> {
+                boolean exists = this.lambdaQuery()
+                        .eq(AuthInfo::getAuthType, authType)
+                        .eq(AuthInfo::getAuthName, name)
+                        .eq(AuthInfo::getAuthUrl, url)
+                        .eq(AuthInfo::getAuthCode, code)
+                        .ne(excludeId != null, AuthInfo::getAuthId, excludeId)
+                        .exists();
+                if (exists) {
+                    return Result.fail(500, "同类型下的名称+URL+编码组合已存在");
+                }
+            }
+            default -> Result.fail(500, "不支持的权限类型: " + authType);
+        }
+        return Result.ok();
+    }
+
     public Result<String> addAuth(AuthInfoDTO dto) {
-        Result<String> bar = checkNameDuplicate(dto.getAuthName(), "bar");
-        Result<String> foo = checkUrlDuplicate(dto.getAuthUrl(), "foo");
-        Result<String> baz = checkCodeDuplicate(dto.getAuthCode(), "baz");
-        if ((bar.getData() + foo.getData() + baz.getData()).length() != 9) {
-            return Result.fail(500, "权限字段重复");
+        // 前置去重校验（新增不排除任何ID）
+        Result<Void> pre = preCheckAuth(Integer.valueOf(dto.getAuthType())
+                , dto.getAuthName(), dto.getAuthUrl(), dto.getAuthCode(), null);
+        if (!pre.isOk()) {
+            return Result.fail(500, pre.getMessage());
         }
         boolean success = this.save(dto.toPo());
         if (success) {
@@ -167,7 +215,23 @@ public class SysAuthService extends ServiceImpl<AuthInfoMapper, AuthInfo> {
         return Result.fail(500, "权限添加失败");
     }
 
+    private String firstNonBlank(String a, String b) {
+        return StringUtils.isNotBlank(a) ? a : b;
+    }
+
     public Result<String> updateAuth(AuthInfo authInfo) {
+        // 取旧数据，用于补齐必要字段
+        AuthInfo old = this.getById(authInfo.getAuthId());
+        // 前置去重校验（更新时排除自身ID）
+        Result<Void> pre = preCheckAuth(Integer.valueOf(authInfo.getAuthType())
+                , firstNonBlank(authInfo.getAuthName(), old.getAuthName())
+                , firstNonBlank(authInfo.getAuthUrl(), old.getAuthUrl())
+                , firstNonBlank(authInfo.getAuthCode(), old.getAuthCode())
+                , authInfo.getAuthId());
+        if (!pre.isOk()) {
+            return Result.fail(500, pre.getMessage());
+        }
+
         boolean success = this.updateById(authInfo);
         if (success) {
             // 修改权限后清除所有相关缓存

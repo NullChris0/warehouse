@@ -9,6 +9,7 @@ import com.chris.core.entity.PageDomain;
 import com.chris.core.entity.Result;
 import com.chris.core.entity.dto.RoleAuthAssignDTO;
 import com.chris.core.entity.po.Role;
+import com.chris.core.entity.po.RoleAuth;
 import com.chris.core.service.RoleAuthService;
 import com.chris.core.service.SysAuthService;
 import com.chris.core.service.SysRoleService;
@@ -88,7 +89,13 @@ public class SysRoleController {
     @Operation(summary = "角色权限树回显")
     @GetMapping("role-auth")
     public Result<List<Integer>> getRoleAuth(Integer roleId) {
-        return Result.ok(sysRoleService.getAuthIdsForRole(roleId));
+//        return Result.ok(sysRoleService.getAuthIdsForRole(roleId));
+        return Result.ok(roleAuthService.listObjs(
+                Wrappers.<RoleAuth>lambdaQuery()
+                        .select(RoleAuth::getAuthId)
+                        .eq(RoleAuth::getRoleId, roleId)
+                , obj -> ((Number) obj).intValue()
+        ));
     }
 
     @Operation(summary = "角色授权")

@@ -1,6 +1,8 @@
 package com.chris.core.entity;
 
 import com.chris.core.enums.ResultCode;
+
+import java.util.Objects;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.experimental.Accessors;
@@ -67,4 +69,10 @@ public class Result<T> {
         return fail(resultCode.getCode(), resultCode.getMessage());
     }
 
+    public boolean isOk() {
+        Integer c = this.code;
+        return c != null
+                && (Objects.equals(c, ResultCode.SUCCESS.getCode())
+                || Objects.equals(c, ResultCode.SUCCESS_0.getCode()));
+    }
 }
