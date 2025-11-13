@@ -57,6 +57,7 @@
         <result column="place_name" property="placeName" jdbcType="VARCHAR"/>
         <result column="store_name" property="storeName" jdbcType="VARCHAR"/>
         <result column="unit_name" property="unitName" jdbcType="VARCHAR"/>
+        <result column="store_id" property="storeId" jdbcType="INTEGER"/>
     </resultMap>
 
 
@@ -78,7 +79,8 @@
         s.supply_name,
         pls.place_name,
         st.store_name,
-        u.unit_name
+        u.unit_name,
+        st.store_id
     </sql>
 
     <select id="defaultPageList" resultMap="ProductDTO">

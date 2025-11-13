@@ -1,17 +1,19 @@
 package com.chris.entity.po;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import java.util.Date;
+import com.baomidou.mybatisplus.annotation.*;
+
+
+import com.chris.core.entity.BaseEntity;
 import lombok.Data;
+import lombok.experimental.Accessors;
 
 /**
  * @TableName transshipment
  */
 @TableName(value ="transshipment")
 @Data
-public class Transshipment {
+@Accessors(chain = true)
+public class Transshipment extends BaseEntity {
     @TableId(type = IdType.AUTO)
     private Integer transId;
 
@@ -26,8 +28,4 @@ public class Transshipment {
     private Integer transNum;
 
     private String auditState;
-
-    private Integer createBy;
-
-    private Date createTime;
 }

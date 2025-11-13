@@ -57,4 +57,24 @@ classDiagram
     供应商 "1" -- "*" 商品 : 供应
 ```
 
-##
+## 调货流程
+```mermaid
+sequenceDiagram
+    participant 用户
+    participant 前端
+    participant 后端
+    participant 数据库
+
+    用户->>前端: 在商品列表页点击"调货"按钮
+    前端->>后端: GET /transshipment/product-num-check?productNum=xxx (校验商品编号)
+    后端-->>前端: 返回校验结果(true/false)
+    用户->>前端: 填写调货表单并提交
+    前端->>后端: POST /transshipment/transshipment-add (提交调货单)
+    后端->>数据库: 开始事务
+    后端->>数据库: 减少源仓库库存
+    后端->>数据库: 创建新商品记录(目标仓库)
+    后端->>数据库: 生成调货单记录
+    后端->>数据库: 提交事务
+    后端-->>前端: 返回操作结果
+    前端-->>用户: 显示操作结果
+```

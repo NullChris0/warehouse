@@ -10,6 +10,7 @@ public interface Constants {
     String M_AUTH = "auth-module";
     String M_USER = "user-module";
     String M_ROLE = "role-module";
+    String M_TRANS = "transship-module";
 
     // ==================== MetaObjectHandler 相关 ====================
 

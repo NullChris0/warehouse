@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.chris.entity.dto.ProductDTO;
 import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 import java.util.List;
 
@@ -22,6 +23,12 @@ public interface ProductMapper extends BaseMapper<Product> {
 
     @Select("SELECT s.store_name as storeName, SUM(p.product_invent) as totalInvent FROM Product p JOIN store s ON p.store_id = s.store_id GROUP BY s.store_name")
     List<StoreInventoryDTO> findStoreInventory();
+
+    // ProductMapper.java
+    @Update("UPDATE product SET product_invent = product_invent - #{num} " +
+            "WHERE store_id = #{storeId} AND product_id = #{productId}")
+    int reduceInventory(@Param("storeId") Integer storeId, @Param("productId") Integer productId, @Param("num") Integer num);
+
 }
 
 

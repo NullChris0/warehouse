@@ -1,6 +1,7 @@
 package com.chris.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.chris.entity.dto.TransferAddDTO;
 import com.chris.entity.po.Transshipment;
 import com.baomidou.mybatisplus.extension.service.IService;
 import com.chris.entity.vo.TransshipmentVO;
@@ -15,4 +16,8 @@ import java.util.Map;
 public interface TransshipmentService extends IService<Transshipment> {
 
     IPage<TransshipmentVO> defaultPageList(IPage<TransshipmentVO> page, Map<String, Object> dto);
+
+    Boolean productNumCheck(String productNum);
+
+    Boolean addTransfer(TransferAddDTO dto);
 }
